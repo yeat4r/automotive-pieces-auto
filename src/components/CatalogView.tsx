@@ -3,6 +3,7 @@
 // Client because the vehicle filter is driven by the shopper's saved
 // vehicle, which lives in their browser, and the "my car / everything"
 // toggle has to be instant rather than a round trip.
+import { familyRender } from "@/lib/part-picture";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -143,19 +144,18 @@ export default function CatalogView({
 
           <div className="mt-3 flex flex-col gap-4 lg:mt-4 lg:flex-row lg:items-start lg:gap-8">
             <div className="min-w-0 flex-1">
-              <div className="flex items-start gap-3.5 sm:gap-5">
-                {/* The category's picture in a disc: the uploaded photo, or
-                    the family's line drawing. Both are drawn on white, so the
-                    disc is white with a navy ring rather than navy — the
-                    drawing carries its own pale background and would not
-                    survive being recoloured. */}
-                <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-white shadow-md ring-[3px] ring-navy-900 sm:h-[76px] sm:w-[76px]">
+              <div className="flex items-center gap-3.5 sm:gap-5">
+                {/* The category's picture: the uploaded photo, or its family's
+                    render. One picture, at a size that can be recognised —
+                    it used to be a 76px disc here and the same thing again,
+                    larger, at the other end of the band. */}
+                <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-navy-900/8 sm:h-28 sm:w-28">
                   <Image
-                    src={art.imageUrl ?? `/api/part-icon/${art.slug}.svg`}
+                    src={art.imageUrl ?? familyRender(art.slug) ?? `/api/part-icon/${art.slug}.svg`}
                     alt=""
                     fill
-                    sizes="76px"
-                    className={art.imageUrl ? "object-contain p-2" : "object-contain p-2 scale-110"}
+                    sizes="112px"
+                    className="object-contain p-1.5 sm:p-2"
                   />
                 </span>
                 <div className="min-w-0">
@@ -197,11 +197,6 @@ export default function CatalogView({
             </div>
 
             <div className="flex items-start gap-5 lg:shrink-0">
-              {art.imageUrl && (
-                <span className="relative hidden h-[150px] w-[220px] shrink-0 xl:block">
-                  <Image src={art.imageUrl} alt="" fill sizes="220px" className="object-contain drop-shadow-lg" />
-                </span>
-              )}
               <div className="w-full lg:w-[320px]">
                 <CategoryVehicleBar />
               </div>
@@ -216,8 +211,7 @@ export default function CatalogView({
           and push the whole page sideways. It has to opt out explicitly. */}
       <div className="mx-auto w-full min-w-0 shell-w px-4 py-5 lg:py-7">
         {/* On phones the filters are one scrollable row each, so the products
-            stay above the fold, plus a button that unfolds the full panel for
-            the price band and the stock tick. */}
+            stay above the fold; the full panel is behind the button below. */}
         <div className="mb-4 flex flex-col gap-2 lg:hidden">
           {stocked.length > 0 && (
             <div className="-mx-4 overflow-x-auto px-4 no-scrollbar">
@@ -262,13 +256,6 @@ export default function CatalogView({
               </div>
             </div>
           )}
-
-          {/* The price band and the stock tick, on a phone: a labelled button
-              here and a tab on the edge of the screen for once this has
-              scrolled away. Same panel as the desktop sidebar. */}
-          <FilterSheet activeCount={nFilters} resultCount={shown.length}>
-            {panel}
-          </FilterSheet>
         </div>
 
         <div className="flex flex-col gap-6 lg:flex-row xl:gap-8">
@@ -288,6 +275,14 @@ export default function CatalogView({
               count={shown.length}
               view={view}
               onView={setView}
+              // The price band and the stock tick, on a phone: a labelled
+              // button here and a tab on the edge of the screen for once this
+              // has scrolled away. Same panel as the desktop sidebar.
+              filterButton={
+                <FilterSheet activeCount={nFilters} resultCount={shown.length}>
+                  {panel}
+                </FilterSheet>
+              }
             />
 
             {products.length > 0 && (

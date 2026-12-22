@@ -23,8 +23,8 @@ export function LangRow() {
   const { t } = useLocale();
   return (
     <div className="flex items-center gap-2">
-      <span className="text-xs text-white/40">{t("footer.language")}:</span>
-      <LanguageSwitcher />
+      <span className="sr-only">{t("footer.language")}</span>
+      <LanguageSwitcher compact />
     </div>
   );
 }

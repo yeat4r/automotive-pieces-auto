@@ -723,8 +723,8 @@ export default function CheckoutForm({
             <div className="flex flex-col gap-2.5 max-h-56 overflow-y-auto">
               {items.map((i) => (
                 <div key={i.productId} className="flex items-center gap-2.5 min-w-0">
-                  <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-gray-100">
-                    <Image src={i.imageUrl} alt="" fill sizes="40px" className="object-cover" />
+                  <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-white ring-1 ring-navy-900/8">
+                    <Image src={i.imageUrl} alt="" fill sizes="40px" className="object-contain p-1" />
                   </span>
                   <span className="min-w-0 flex-1 text-sm">
                     <span className="block truncate text-gray-700">{i.name}</span>

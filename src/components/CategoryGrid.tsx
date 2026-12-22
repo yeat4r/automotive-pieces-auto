@@ -2,9 +2,7 @@ import { getMegaMenu } from "@/lib/data/catalog";
 import { getSettings, publicContact } from "@/lib/settings";
 import { requireAdmin } from "@/lib/session";
 import SectionHeading from "./SectionHeading";
-import Eyebrow from "./Eyebrow";
 import T from "./T";
-import { FamiliesFooter } from "./FamiliesFooter";
 import FamiliesTabs from "./FamiliesTabs";
 
 export default async function CategoryGrid() {
@@ -23,19 +21,11 @@ export default async function CategoryGrid() {
 
   return (
     <section id="symptomes" className="mx-auto shell-w px-4 py-7 sm:py-10">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-6">
-        <div>
-          <Eyebrow k="families.eyebrow" />
-          <SectionHeading
-            k="families.title"
-            className="text-xl sm:text-3xl font-heading font-extrabold uppercase text-navy-950 tracking-tight"
-          />
-        </div>
-        <p className="text-sm text-gray-500 max-w-md">
-          {/* Counted from the tree that is actually rendered below, so the
-              sentence and the tiles can never disagree. It used to claim
-              "Seize familles, plus de 12 000 références" from the dictionary,
-              which was two numbers nobody had checked against the catalogue. */}
+      {/* Counted from the tree that is actually rendered below, so the
+          sentence and the tiles can never disagree. */}
+      <SectionHeading
+        k="families.title"
+        sub={
           <T
             k="families.subtitle"
             vars={{
@@ -43,12 +33,10 @@ export default async function CategoryGrid() {
               products: familiesForTabs.reduce((n, f) => n + f.productCount, 0),
             }}
           />
-        </p>
-      </div>
+        }
+      />
 
-      <FamiliesTabs families={familiesForTabs} admin={!!admin} />
-
-      <FamiliesFooter whatsapp={publicContact(settings).whatsapp} />
+      <FamiliesTabs families={familiesForTabs} admin={!!admin} whatsapp={publicContact(settings).whatsapp} />
     </section>
   );
 }

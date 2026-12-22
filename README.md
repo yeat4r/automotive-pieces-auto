@@ -42,7 +42,7 @@ Per the agreed scope for this pass:
   (`⚠ à compléter`) everywhere they appear (footer, checkout, JSON-LD-ready settings) — edit them for real in
   `/admin/parametres` before launch. They must never be guessed.
 - **Product photography** — there's no real product photography yet, so every item without an uploaded photo
-  falls back to the supplied `parts-lineup.png` render. Photos are uploaded per product from `/admin/stock`,
+  shows the studio render of its family, marked "Illustration" (`src/lib/part-picture.ts`). Photos are uploaded per product from `/admin/stock`,
   stored as bytes in Postgres and served from `/api/images/[id]`; the same route serves banner artwork.
 - **Social login / phone-OTP** are not implemented — email + password only. The transcripts' original login mockup
   showed Google/Facebook/SMS, which need real provider credentials.

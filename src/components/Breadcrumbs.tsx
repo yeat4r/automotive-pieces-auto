@@ -19,7 +19,9 @@ export default function Breadcrumbs({ items }: { items: Crumb[] }) {
         {items.map((c, i) => {
           const last = i === items.length - 1;
           return (
-            <li key={c.path} className="flex items-center gap-1.5">
+            // The last crumb is the title just under the trail: on a phone,
+            // where a part's name takes a line of its own, it is left out.
+            <li key={c.path} className={`items-center gap-1.5 ${last && items.length > 3 ? "hidden sm:flex" : "flex"}`}>
               {last ? (
                 <span aria-current="page" className="text-gray-700 font-semibold">
                   {c.name}
@@ -32,7 +34,7 @@ export default function Breadcrumbs({ items }: { items: Crumb[] }) {
                   >
                     {c.name}
                   </Link>
-                  <span aria-hidden="true" className="text-gray-300">
+                  <span aria-hidden="true" className={`text-gray-400 ${i === items.length - 2 && items.length > 3 ? "max-sm:hidden" : ""}`}>
                     ›
                   </span>
                 </>

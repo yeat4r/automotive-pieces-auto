@@ -196,15 +196,10 @@ console.log("\n[3] THE VEHICLE BOARD IS THE SAME WEIGHT AS THE FAMILY BOARD");
     // It used to be a single line barely taller than a tap target.
     check("a vehicle card is a card, not a row", !!card && card.height >= 72, card ? `${Math.round(card.height)}px tall` : "no box");
 
-    // The mark, and nothing else.
-    //
-    // The card carried the make's name under the logo and a "3 modèles" line
-    // under that, so a board whose whole job is "find your badge" was two
-    // thirds text. Both are gone from the picture — but the name is not gone
-    // from the page, and that distinction is what these check: a card with a
-    // logo renders no text and names itself through the image's alt; a make
-    // with no logo uploaded yet falls back to its name in type, because a
-    // board of anonymous empty boxes would be unusable.
+    // The mark, with the make's name under it, once. The mark is silent
+    // (alt=""), so a screen reader hears the name and does not hear it twice;
+    // a make with no mark keeps its initial. The model count stays off the
+    // board: it lives on the make's own page.
     const cards = await shopper.evaluate(() =>
       [...document.querySelectorAll('a[href^="/pieces/"]')].map((a) => {
         const img = a.querySelector("img");
@@ -220,23 +215,22 @@ console.log("\n[3] THE VEHICLE BOARD IS THE SAME WEIGHT AS THE FAMILY BOARD");
     // Only the cards that have a badge to show. In the fallback branch the
     // first child is the name in type and measuring it here would be asking
     // how big a picture is on a card that has none.
-    const withLogo = cards.filter((c) => c.alt);
+    const withLogo = cards.filter((c) => c.alt !== null);
     check("its picture is big enough to recognise a badge in",
       withLogo.length === 0 || withLogo.every((c) => c.pictureW >= 48 && c.pictureH >= 48),
       withLogo.length
         ? withLogo.map((c) => `${c.pictureW}x${c.pictureH}`).slice(0, 4).join(", ")
         : "(no make has a logo uploaded — nothing to measure)");
-    check("a card with a logo shows the logo and no caption",
-      cards.every((c) => (c.alt ? c.text === "" : c.text.length > 0)),
-      `${cards.filter((c) => c.alt).length} with a logo, ${cards.filter((c) => !c.alt).length} falling back to the name`);
+    check("a card shows its mark and says its name once",
+      cards.every((c) => c.text.length > 0 && !c.alt),
+      `${withLogo.length} with a logo, ${cards.length - withLogo.length} with an initial`);
 
     // Removed from the picture, not from the page: whichever branch a card
     // took, the make it links to is still what names it.
     const named = await shopper.evaluate(() =>
       [...document.querySelectorAll('a[href^="/pieces/"]')].every((a) => {
-        const img = a.querySelector("img");
-        const label = img ? img.getAttribute("alt") : a.textContent;
-        return (label || "").trim().length > 1;
+        // The name is printed under the mark, so the mark itself is silent (alt="").
+        return (a.textContent || "").trim().length > 1;
       }),
     );
     check("and every card is still named for a screen reader", named);
@@ -276,14 +270,12 @@ console.log("\n[3] THE VEHICLE BOARD IS THE SAME WEIGHT AS THE FAMILY BOARD");
     await shopper.waitForTimeout(400);
     const phone = await vehicleCard.boundingBox();
     check("it still fits two-up on a phone", !!phone && phone.width < 200, phone ? `${Math.round(phone.width)}px` : "no box");
-    // The card is one centred thing now — a mark, or the name standing in for
-    // one — so what matters is that it is centred in its box rather than which
-    // axis it stacks on.
-    const centred = await vehicleCard.evaluate((a) => {
-      const cs = getComputedStyle(a);
-      return `${cs.alignItems}/${cs.justifyContent}`;
+    const offCentre = await vehicleCard.evaluate((a) => {
+      const card = a.getBoundingClientRect();
+      const mark = a.firstElementChild.getBoundingClientRect();
+      return Math.abs(mark.left + mark.width / 2 - (card.left + card.width / 2));
     });
-    check("the mark sits centred in the card", centred === "center/center", centred);
+    check("the mark sits centred in the card", offCentre <= 1, `${offCentre.toFixed(1)}px off`);
     const tap = await vehicleCard.boundingBox();
     check("and the whole card is a comfortable tap target", !!tap && tap.height >= 44 && tap.width >= 44, tap ? `${Math.round(tap.width)}x${Math.round(tap.height)}` : "no box");
   }

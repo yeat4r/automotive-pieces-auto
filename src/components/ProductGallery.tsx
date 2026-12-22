@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import { useLocale } from "@/i18n/LocaleProvider";
+import { isIllustration } from "@/lib/part-picture";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export type GalleryImage = { src: string; alt: string };
@@ -46,6 +48,7 @@ export default function ProductGallery({
   /** "Top vente" and the like — the shop's own flag, never invented here. */
   badge?: string | null;
 }) {
+  const { t } = useLocale();
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
 
@@ -122,6 +125,12 @@ export default function ProductGallery({
         {discount && (
           <span className="absolute end-3 top-3 rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-bold text-white">
             -{discount}%
+          </span>
+        )}
+
+        {images.length === 1 && isIllustration(images[0].src) && (
+          <span className="absolute bottom-3 end-3 rounded-md bg-navy-900/8 px-2 py-1 text-xs text-navy-900/70">
+            {t("product.illustration")}
           </span>
         )}
 

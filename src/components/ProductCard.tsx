@@ -8,7 +8,14 @@ import { useCart } from "@/lib/cart-store";
 import { useVehicle, vehicleLabel } from "@/lib/vehicle-store";
 import { positionLabels } from "@/lib/position";
 import Price from "./Price";
+import { isIllustration } from "@/lib/part-picture";
 import { availabilityView, AVAILABILITY_TONE, type SupplyMode } from "@/lib/availability";
+
+const AVAILABILITY_LABEL = {
+  IN_STOCK: "product.avail.IN_STOCK",
+  ON_ORDER: "product.avail.ON_ORDER",
+  UNAVAILABLE: "product.avail.UNAVAILABLE",
+} as const;
 
 export type CardProduct = {
   id: string;
@@ -218,6 +225,13 @@ export default function ProductCard({
         sizes={list ? "160px" : "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"}
       />
       {!list && badgeRow(true)}
+      {/* The render shows the kind of part, not this part: say so where it is
+          big enough to be read closely. */}
+      {!list && isIllustration(product.imageUrl) && (
+        <span className="pointer-events-none absolute bottom-1.5 end-2 text-xs leading-none text-navy-900/60">
+          {t("product.illustration")}
+        </span>
+      )}
     </Link>
   );
 
@@ -284,7 +298,7 @@ export default function ProductCard({
   const stockLine = (
     <span className={`inline-flex min-h-4 items-center gap-1.5 text-xs font-semibold leading-4 ${tone.text}`}>
       <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${tone.dot}`} />
-      {avail.label}
+      {t(AVAILABILITY_LABEL[avail.state])}
     </span>
   );
 

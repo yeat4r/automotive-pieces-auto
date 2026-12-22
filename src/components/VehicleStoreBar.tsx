@@ -66,13 +66,19 @@ export default function VehicleStoreBar({ storeAddress }: { storeAddress: string
             className="flex items-center gap-2.5 px-gutter py-2 min-h-tap hover:bg-gray-50 transition-colors"
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f2352" strokeWidth="1.6" className="shrink-0">
-              <path d="M4 9h16v11H4z" />
-              <path d="M3 9l1.6-4h14.8L21 9" />
-              <path d="M9.5 20v-5h5v5" />
+              {storeAddress ? (
+                <>
+                  <path d="M4 9h16v11H4z" />
+                  <path d="M3 9l1.6-4h14.8L21 9" />
+                  <path d="M9.5 20v-5h5v5" />
+                </>
+              ) : (
+                <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.9-.9L3 21l1.9-5A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z" />
+              )}
             </svg>
             <span className="min-w-0">
               <span className="block text-[10.5px] uppercase tracking-[.08em] text-gray-500 leading-tight">
-                {t("nav.myStore")}
+                {t(storeAddress ? "nav.myStore" : "nav.help")}
               </span>
               <span className="block text-[13px] font-bold text-navy-950 leading-tight truncate">
                 {/* Falls back to a contact prompt rather than an address the

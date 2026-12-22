@@ -139,7 +139,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
         <h2 className="mb-3 font-heading font-extrabold uppercase tracking-tight text-navy-950">
           Toutes les pièces {brand.name}
         </h2>
-        <ProductGrid products={products} />
+        <ProductGrid products={products} wide />
         {total > products.length && (
           <p className="mt-4 text-sm text-gray-600">
             {products.length} sur {total} —{" "}

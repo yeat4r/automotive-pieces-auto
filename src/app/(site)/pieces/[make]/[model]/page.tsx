@@ -137,7 +137,7 @@ export default async function VehiclePage({ params }: { params: Params }) {
         <h2 className="font-heading font-extrabold uppercase tracking-tight text-navy-950 text-lg mb-3">
           En stock pour cette {vehicle.make.name}
         </h2>
-        <ProductGrid products={products} />
+        <ProductGrid products={products} wide />
       </section>
 
       {vehicle.engines.length > 0 && (

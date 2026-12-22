@@ -8,9 +8,7 @@ import AppPromo from "@/components/AppPromo";
 import NotFoundBand from "@/components/NotFoundBand";
 import B2BBand from "@/components/B2BBand";
 import SectionHeading from "@/components/SectionHeading";
-import Eyebrow from "@/components/Eyebrow";
-import TrustBadges from "@/components/TrustBadges";
-import { getTopSellers, getActivePromotions, getTopSubcategories, getCatalogueScale } from "@/lib/data/catalog";
+import { getTopSellers, getActivePromotions, getTopSubcategories } from "@/lib/data/catalog";
 import { getSettings, publicContact, contactHref, yearsTrading } from "@/lib/settings";
 import { requireAdmin } from "@/lib/session";
 import PromoCarousel from "@/components/PromoCarousel";
@@ -27,17 +25,18 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default async function HomePage() {
-  const [topSellers, settings, promos, campaigns, admin, shortcuts, scale] = await Promise.all([
-    getTopSellers(6),
+  const [sellers, settings, promos, campaigns, admin, shortcuts] = await Promise.all([
+    getTopSellers(8),
     getSettings(),
     getActivePromotions("HERO"),
     getActivePromotions("CAMPAIGN"),
     requireAdmin(),
     getTopSubcategories(3),
-    getCatalogueScale(),
   ]);
   const contact = publicContact(settings);
   const contactUrl = contactHref(contact);
+  // Whole rows of four on a desktop: six cards left two holes in the second.
+  const topSellers = sellers.length >= 8 ? sellers : sellers.slice(0, 4);
 
   return (
     <>
@@ -99,33 +98,16 @@ export default async function HomePage() {
         // phone's whole layout viewport with it — the page rendered zoomed
         // out to 1172px, every other section along with it.
         <section id="produits" className="w-full min-w-0 mx-auto shell-w px-4 py-7 sm:py-10">
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
-            <div>
-              <Eyebrow k="home.bestsellersEyebrow" />
-              <SectionHeading
-                k="home.bestsellers"
-                className="text-xl sm:text-3xl font-heading font-extrabold uppercase text-navy-950 tracking-tight"
-              />
-            </div>
-            {/* The four category chips that used to sit here are gone. They
-                were <span>s styled exactly like the real filter pills on the
-                catalogue pages, so they read as controls and did nothing when
-                tapped. A control that does not control is worse than no
-                control. */}
-          </div>
+          <SectionHeading k="home.bestsellers" />
           <ProductGrid products={topSellers} scrollOnPhone />
         </section>
       )}
-      <TrustBadges />
-      <WhyUs
-        products={scale.products}
-        brands={scale.brands}
-        years={yearsTrading(settings)}
-        deliveryGrandTunis={settings.delivery_grand_tunis}
-      />
+      <WhyUs years={yearsTrading(settings)} />
       <AppPromo />
-      <NotFoundBand contactUrl={contactUrl} phone={contact.phone} />
-      <B2BBand contactUrl={contactUrl} />
+      <section className="mx-auto grid w-full shell-w gap-4 px-4 pb-6 pt-2 sm:pb-10 lg:grid-cols-2">
+        <NotFoundBand contactUrl={contactUrl} phone={contact.phone} />
+        <B2BBand contactUrl={contactUrl} />
+      </section>
     </>
   );
 }

@@ -104,7 +104,7 @@ export default async function VehicleFamilyPage({ params }: { params: Params }) 
       />
 
       <div className="mt-6">
-        <ProductGrid products={products} />
+        <ProductGrid products={products} wide />
       </div>
 
       {siblings.length > 0 && (

@@ -98,7 +98,7 @@ export default function SearchResults({
         </div>
       ) : (
         <>
-          {direct.length > 0 && <ProductGrid products={direct} />}
+          {direct.length > 0 && <ProductGrid products={direct} wide />}
 
           {approximate.length > 0 && (
             <section className={direct.length > 0 ? "mt-8 pt-6 border-t border-gray-200" : ""}>
@@ -108,7 +108,7 @@ export default function SearchResults({
               <p className="text-sm text-gray-600 mt-1 mb-4 max-w-prose">
                 Ces références ne correspondent pas mot pour mot à « {query} », mais s&apos;en rapprochent.
               </p>
-              <ProductGrid products={approximate} />
+              <ProductGrid products={approximate} wide />
             </section>
           )}
         </>

@@ -6,8 +6,9 @@ import Link from "next/link";
 import { useLocale } from "@/i18n/LocaleProvider";
 import type { DictKey } from "@/i18n/dictionaries";
 import T from "./T";
-import FamilyIcon from "./FamilyIcon";
+import { categoryPicture } from "@/lib/part-picture";
 import SubcategoryTile from "./SubcategoryTile";
+import { FamiliesFooter } from "./FamiliesFooter";
 
 type Family = {
   slug: string;
@@ -31,42 +32,19 @@ type Family = {
  * on white or an icon drawn to its own edges, and cropping either one to fill a
  * square is how you end up showing a grey rectangle or half a brake disc.
  *
- * The tint lives on the wrapper so both branches share it, and a family the
- * shop has given artwork sits in exactly the same box as one still showing its
- * drawn fallback. The shop fills these in a few at a time, and a board where
- * the finished tiles are visibly a different shape from the unfinished ones
- * reads as broken rather than as work in progress.
- *
- * The inset cannot live there with it: an absolutely positioned child is laid
- * out against its ancestor's padding box, so padding on the wrapper would move
- * neither of them. Each branch states its own p-2, and they have to match.
- *
- * p-2 and not p-3: at 12px inside a ~94px square on a phone the drawing was
- * losing a quarter of the tile to margin before its own margin was counted,
- * which is most of why the board read as small pictures in big boxes.
+ * White, like the renders' own floor: a family the shop has photographed and
+ * one still showing its render sit in the same box.
  */
 export function FamilyThumb({ slug, imageUrl }: { slug: string; imageUrl?: string | null }) {
   return (
-    <span className="relative block w-full aspect-square rounded-lg overflow-hidden bg-gray-50">
-      {imageUrl ? (
-        // A vector needs no `sizes` work: next/image serves a `.svg` source
-        // as-is, and the same file is exact at 40vw on a phone and at 150px on
-        // a desktop, which is the whole reason the upload accepts one.
-        <Image
-          src={imageUrl}
-          alt=""
-          fill
-          sizes="(max-width: 640px) 40vw, (max-width: 1024px) 22vw, 150px"
-          className="object-contain p-2"
-        />
-      ) : (
-        // A drawing of the part rather than the family's first letter. Sixteen
-        // grey letters read as sixteen identical placeholders — and "F" told a
-        // shopper nothing about whether Filtres or Freinage was behind it.
-        <span className="absolute inset-0 grid place-items-center text-navy-900/35 p-2">
-          <FamilyIcon slug={slug} className="w-full h-full" />
-        </span>
-      )}
+    <span className="relative block w-full aspect-square overflow-hidden rounded-lg bg-white">
+      <Image
+        src={imageUrl ?? categoryPicture(slug)}
+        alt=""
+        fill
+        sizes="(max-width: 640px) 40vw, (max-width: 1024px) 22vw, 150px"
+        className="object-contain p-1 transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+      />
     </span>
   );
 }
@@ -96,10 +74,13 @@ const SYMPTOM_LINKS: { key: DictKey; g: number; s: number }[] = [
 export default function FamiliesTabs({
   families,
   admin = false,
+  whatsapp,
 }: {
   families: Family[];
   /** Signed in as an admin: empty families are in the list, and marked as such. */
   admin?: boolean;
+  /** Where "je ne sais pas" leads; null until the shop fills it in. */
+  whatsapp: string | null;
 }) {
   const { t } = useLocale();
   const [tab, setTab] = useState<"fam" | "sym">("fam");
@@ -132,13 +113,14 @@ export default function FamiliesTabs({
       {tab === "fam" ? (
         // Picture-led tiles: the photo is what a shopper recognises when they
         // don't know the French name for the part they are holding. Two up on
-        // the narrowest phones and six across on a wide screen, so sixteen
-        // families read as one browsable board rather than a long list.
+        // the narrowest phones and eight across on a wide screen, so sixteen
+        // families are two full rows rather than a board with a bite taken
+        // out of it.
         //
         // grid-cols-N compiles to repeat(N, minmax(0, 1fr)) — the zero floor is
         // what keeps a long unbroken name from widening its own track and, with
         // it, the page.
-        <div className="grid grid-cols-2 min-[380px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 3xl:grid-cols-8 gap-2 sm:gap-2.5">
+        <div className="grid grid-cols-2 min-[380px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-2 sm:gap-3">
           {families.map((f) => {
             const open = openFamily === f.slug;
             // Only an admin is ever handed one of these, so the badge below
@@ -181,7 +163,7 @@ export default function FamiliesTabs({
                       `hyphens: auto` changes nothing here. Losing 0.025em is
                       what makes the word fit, and it takes the tile from three
                       lines to two while it is at it. */}
-                  <span className="w-full min-w-0 line-clamp-2 [overflow-wrap:anywhere] font-display font-bold uppercase tracking-normal sm:tracking-wide text-[12px] sm:text-[13px] text-navy-950 leading-tight">
+                  <span className="w-full min-w-0 line-clamp-3 sm:line-clamp-2 [overflow-wrap:anywhere] font-display font-bold uppercase tracking-normal sm:tracking-wide text-[12px] sm:text-[13px] rtl:text-[12px] rtl:tracking-normal text-navy-950 leading-tight">
                     {f.name}
                   </span>
                   {/* What is behind the tile, counted from the catalogue.
@@ -214,8 +196,8 @@ export default function FamiliesTabs({
                       now, and a chevron under the name would read as another
                       line of text instead of "this opens". */}
                   <span
-                    className={`absolute top-1.5 end-1.5 w-5 h-5 rounded-full border border-navy-900/10 bg-white flex items-center justify-center text-red-500 transition-transform duration-200 motion-reduce:transition-none ${
-                      open ? "rotate-90 border-gold-500" : ""
+                    className={`absolute top-1.5 end-1.5 w-5 h-5 rounded-full flex items-center justify-center text-navy-900/35 group-hover:text-navy-900 transition-transform duration-200 motion-reduce:transition-none ${
+                      open ? "rotate-90 text-navy-900" : ""
                     }`}
                   >
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
@@ -265,9 +247,10 @@ export default function FamiliesTabs({
               </Fragment>
             );
           })}
+          <FamiliesFooter whatsapp={whatsapp} fillsRow={families.length % 3 === 1} />
         </div>
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
           {SYMPTOM_LINKS.map((sy) => {
             const fam = families[sy.g];
             const sub = fam?.children[sy.s];

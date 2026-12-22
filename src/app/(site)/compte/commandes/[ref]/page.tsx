@@ -14,6 +14,7 @@ import OrderTracker from "@/components/account/OrderTracker";
 import ReorderButton, { type ReorderItem } from "@/components/ReorderButton";
 import { StatusBadge, NEXT_STEP, HelpPanel } from "@/components/account/OrderBits";
 import { IconArrowRight, IconTruck } from "@/components/icons";
+import { partPicture } from "@/lib/part-picture";
 
 export async function generateMetadata({ params }: { params: Promise<{ ref: string }> }): Promise<Metadata> {
   const { ref } = await params;
@@ -53,10 +54,16 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ re
     getOrderCounts(user.id),
     prisma.product.findMany({
       where: { id: { in: order.items.map((i) => i.productId).filter(Boolean) as string[] } },
-      select: { id: true, slug: true, stockQty: true, active: true },
+      select: {
+        id: true, slug: true, stockQty: true, active: true,
+        category: { select: { slug: true, parent: { select: { slug: true } } } },
+      },
     }),
   ]);
   const liveById = new Map(live.map((p) => [p.id, p]));
+  // An order from before the pictures were settled kept the hero artwork on its lines.
+  const pictureOf = (i: { imageUrl: string; productId: string | null }) =>
+    partPicture({ imageUrl: i.imageUrl, category: i.productId ? liveById.get(i.productId)?.category : null });
   const contact = contactFrom(settings);
   const discount = toNumber(order.discount);
   const tax = taxBreakdown({
@@ -73,7 +80,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ re
       const p = liveById.get(i.productId!)!;
       return {
         productId: p.id, name: i.name, sku: i.sku, slug: p.slug,
-        imageUrl: i.imageUrl, unitPrice: toNumber(i.unitPrice), stockQty: p.stockQty, qty: i.qty,
+        imageUrl: pictureOf(i), unitPrice: toNumber(i.unitPrice), stockQty: p.stockQty, qty: i.qty,
       };
     });
 
@@ -132,12 +139,12 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ re
               const inner = (
                 <div className="flex items-center gap-3 py-3">
                   <Image
-                    src={item.imageUrl}
+                    src={pictureOf(item)}
                     alt=""
                     width={56}
                     height={56}
                     loading="lazy"
-                    className="w-14 h-14 rounded-lg object-cover bg-slate-50 border border-slate-100 shrink-0"
+                    className="w-14 h-14 rounded-lg object-contain p-1 bg-white border border-slate-100 shrink-0"
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-navy-950 leading-snug">{item.name}</p>

@@ -26,12 +26,15 @@ export default function ProductGrid({
    * the page, and hiding half of them behind a gesture would be wrong.
    */
   scrollOnPhone = false,
+  /** No sidebar beside it: the whole shell is the grid's, so four across on a desktop. */
+  wide = false,
   layout = "grid",
   delivery,
   priceNote,
 }: {
   products: CardProduct[];
   scrollOnPhone?: boolean;
+  wide?: boolean;
   /** A list of rows instead of a grid of cards — the catalogue's toggle,
    *  offered on every screen size. */
   layout?: "grid" | "list";
@@ -56,8 +59,8 @@ export default function ProductGrid({
       // Bleeds to the screen edges so the row reads as scrollable rather than
       // as a grid that has been cut off, the same way "Racheter en un clic"
       // does in the account.
-      <div className="w-full min-w-0 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar sm:overflow-visible">
-        <div className="flex gap-3 w-max sm:w-auto sm:grid sm:grid-cols-3 lg:grid-cols-4 3xl:grid-cols-6 sm:gap-4">
+      <div className="-mx-4 min-w-0 px-4 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar sm:overflow-visible">
+        <div className="flex gap-3 w-max sm:w-auto sm:grid sm:grid-cols-2 md:grid-cols-4 sm:gap-4">
           {ordered.map((p) => (
             // A fixed width, not a vw one. vw resolves against the layout
             // viewport, and on a phone the layout viewport grows to fit
@@ -90,7 +93,7 @@ export default function ProductGrid({
   // card, on a desktop. Three there, four from 1536, five from 1800: about
   // 230px at every desktop width, and never narrower as the screen grows.
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5 gap-3 sm:gap-4">
+    <div className={`grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 3xl:grid-cols-5 ${wide ? "lg:grid-cols-4" : "2xl:grid-cols-4"}`}>
       {ordered.map((p) => (
         <ProductCard key={p.id} product={p} delivery={delivery} priceNote={priceNote} />
       ))}

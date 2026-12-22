@@ -504,10 +504,12 @@ cannot come back unnoticed.
 
 **A part with no photo is drawn, not illustrated with something else.** Every
 seeded product points at the hero artwork — a photograph of engine oil. So a
-brake disc's page showed a bottle of oil. `/api/part-icon/[slug]` serves the
-line drawing for the part's own family instead. It disappears the moment a real
-photo is uploaded. Drawings live in `src/lib/part-icons.ts`, shared with the
-category tiles so the two cannot drift.
+brake disc's page showed a bottle of oil. `src/lib/part-picture.ts` picks the
+picture everywhere — cards, basket, orders, account: the uploaded photo, else
+the studio render of the part's family (`public/images/parts`, the app's own),
+labelled "Illustration" where it is big enough to be read closely. A
+subcategory's tile, and a family with no render, keep the line drawing from
+`/api/part-icon/[slug]` (`src/lib/part-icons.ts`).
 
 **Forms are controlled, not uncontrolled.** React resets an uncontrolled form
 once its action settles, so one rejected price used to hand back a blank form.
@@ -601,8 +603,8 @@ working upload form and an honest stand-in until it is used:
 
 | Where | Uploaded | Admin page | Stand-in until then |
 |---|---|---|---|
-| Product photos | 0 of 55 | Stock → product → Photos | the family line drawing |
-| Category pictures | 0 of 144 | Catalogue | the family line drawing |
+| Product photos | 0 of 55 | Stock → product → Photos | the family's render, marked "Illustration" |
+| Category pictures | 0 of 144 | Catalogue | the family's render; a line drawing for a subcategory |
 | Parts-brand logos | 0 of 19 | Catalogue → Marques | the brand's name |
 | Vehicle-make logos | 0 of 10 | Catalogue → Véhicules | the make's initials |
 | Part references | 0 of 55 | Stock → a product → Références | reference search finds nothing |
@@ -1455,3 +1457,27 @@ These came from the shop owner and are worth keeping:
   `GET/POST /api/v1/account/addresses`, `PATCH/DELETE
   /api/v1/account/addresses/[id]` — bearer only, ten per account, someone
   else's id is a 404. Migration `20261011100000_estimate_addresses`.
+
+## The storefront, cleaned (December 22, 2026)
+
+The owner asked for the site to be clean and good-looking, after the app.
+
+- **Pictures**: one rule for every picture of a part (`lib/part-picture`), and
+  the app's sixteen family renders. The basket, the checkout and the account
+  had their own rule and still showed the engine oil for any part. The render
+  is never given to search engines as a photograph of the product.
+- **Car makes**: the real marks (`lib/marks`, `public/images/marks`, from the
+  app) in discs with their names; an uploaded logo wins. Same marks in the car
+  picker and on `/pieces/[make]`.
+- **Home**: one title style and no eyebrows; every board ends on a full row
+  (eight families across, one line of makes, two lines of brands, best sellers
+  by four); the promises are said once (`WhyUs`), not three times; the two
+  closing bands are two cards. `TrustBadges`, `Eyebrow`, `FamilyIcon` and the
+  catalogue counts went with them. The trading years still show when set.
+- **Header**: an item is underlined on its own pages only. "À propos" is gone:
+  it led to the contact page. Without a store address, the strip says "Besoin
+  d'aide ?" rather than "Mon magasin".
+- **Basket**: total beside the parts on a desktop. **Listing, on a phone**:
+  filter, sort and layout on one row. **Footer**: half the height, translated.
+- The hero no longer says "24–48h partout": the shop's own setting for the
+  regions is 48–72h.

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { track } from "@/lib/track";
@@ -19,6 +19,24 @@ import SearchSuggest from "@/components/SearchSuggest";
  * it — see `noticeDismissed` below. A year, like the language cookie.
  */
 export const NOTICE_COOKIE = "apa_notice_dismissed";
+
+/** One box for every item of the bar, so that the words sit on one line whether or not one is underlined. */
+const navItem = "inline-flex items-center gap-1.5 border-b-2 py-1 text-white transition-colors";
+
+/** Underlined on its own pages only. */
+function NavLink({ href, also, children }: { href: string; also?: string; children: React.ReactNode }) {
+  const pathname = usePathname();
+  const here = pathname === href || (!!also && pathname.startsWith(also));
+  return (
+    <Link
+      href={href}
+      aria-current={here ? "page" : undefined}
+      className={`${navItem} ${here ? "border-gold-500" : "border-transparent hover:text-gold-500"}`}
+    >
+      {children}
+    </Link>
+  );
+}
 
 export default function HeaderClient({
   menu,
@@ -43,6 +61,7 @@ export default function HeaderClient({
 }) {
   const { t } = useLocale();
   const router = useRouter();
+  const pathname = usePathname();
   const items = useCart((s) => s.items);
   const openCart = useCart((s) => s.open);
   const count = cartCount(items);
@@ -155,31 +174,23 @@ export default function HeaderClient({
           </Link>
 
           <nav className="hidden lg:flex items-center gap-[18px] shrink-0 text-[12.5px] font-semibold uppercase tracking-[.04em] whitespace-nowrap">
-            <Link href="/" className="text-white pb-[3px] border-b-2 border-gold-500">
-              {t("nav.home")}
-            </Link>
+            <NavLink href="/">{t("nav.home")}</NavLink>
             <button
-              className="text-white flex items-center gap-1.5 hover:text-gold-500"
+              className={`${navItem} uppercase ${pathname.startsWith("/catalogue") ? "border-gold-500" : "border-transparent hover:text-gold-500"}`}
+              aria-expanded={menuOpen}
               onMouseEnter={() => setMenuOpen(true)}
+              onClick={() => setMenuOpen((v) => !v)}
             >
               {t("nav.products")}
-              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
                 <path d="M6 9l6 6 6-6" />
               </svg>
             </button>
-            <Link href="/marques" className="text-white hover:text-gold-500">
-              {t("nav.brands")}
-            </Link>
-            <Link href="/contact" className="text-white hover:text-gold-500">
-              {t("nav.about")}
-            </Link>
-            <a
-              href={contactUrl}
-              {...(contactUrl.startsWith("/") ? {} : { target: "_blank", rel: "noreferrer" })}
-              className="text-white hover:text-gold-500"
-            >
-              {t("nav.contact")}
-            </a>
+            <NavLink href="/marques" also="/marque/">{t("nav.brands")}</NavLink>
+            {/* The page, not the WhatsApp deep link: it opens on WhatsApp and
+                carries the address and the form as well. "À propos" led to
+                this same page under another name. */}
+            <NavLink href="/contact">{t("nav.contact")}</NavLink>
           </nav>
 
           {/* This spacer and the search form below share the row's leftover

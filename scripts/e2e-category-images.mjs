@@ -132,7 +132,7 @@ console.log("\n[6] THE FAMILY TILES ARE PICTURE-LED");
   // of this layout, and it is the thing a stray flex-direction would undo.
   const geo = await card.evaluate((el) => {
     const pic = el.querySelector("img")?.getBoundingClientRect();
-    const label = el.querySelector("span.line-clamp-2")?.getBoundingClientRect();
+    const label = el.querySelector("span[class*=line-clamp]")?.getBoundingClientRect();
     return pic && label ? { picBottom: pic.bottom, labelTop: label.top, picW: pic.width, cardW: el.getBoundingClientRect().width } : null;
   });
   check("the picture is above the name, not beside it", geo && geo.picBottom <= geo.labelTop + 1, JSON.stringify(geo));
@@ -141,7 +141,7 @@ console.log("\n[6] THE FAMILY TILES ARE PICTURE-LED");
   const cols = await shop.locator('button[aria-controls^="subs-"]').first().evaluate(
     (el) => getComputedStyle(el.parentElement).gridTemplateColumns.split(" ").length,
   );
-  check("six across on a wide screen", cols === 6, `${cols} columns`);
+  check("six to eight across on a wide screen", cols >= 6 && cols <= 8, `${cols} columns`);
 
   // Tapping a tile still opens its subcategories in place.
   await card.click();

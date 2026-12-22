@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -6,6 +7,7 @@ import { listVehiclePages } from "@/lib/data/vehicles";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import JsonLd from "@/components/JsonLd";
 import { pageMeta, clampDescription } from "@/lib/seo";
+import { makeLogo } from "@/lib/marks";
 import { breadcrumbSchema, itemListSchema } from "@/lib/schema";
 
 /**
@@ -52,6 +54,7 @@ export default async function MakePage({ params }: { params: Params }) {
   const data = await load(params);
   if (!data) notFound();
   const { brand, models, path } = data;
+  const logo = makeLogo(brand);
 
   const crumbs = [
     { name: "Accueil", path: "/" },
@@ -71,36 +74,45 @@ export default async function MakePage({ params }: { params: Params }) {
         <Breadcrumbs items={crumbs} />
       </div>
 
-      <h1 className="text-xl sm:text-2xl font-heading font-extrabold uppercase text-navy-950 tracking-tight">
-        Pièces auto {brand.name}
-      </h1>
-      <p className="text-sm text-gray-600 mt-1 mb-5">
-        {models.length} modèle{models.length > 1 ? "s" : ""} couvert{models.length > 1 ? "s" : ""} par notre
-        catalogue. Choisissez le vôtre pour ne voir que les pièces compatibles.
-      </p>
+      <div className="mb-6 flex items-center gap-4 sm:gap-5">
+        {logo && (
+          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full border border-navy-900/10 bg-white shadow-sm sm:h-20 sm:w-20">
+            <Image src={logo} alt="" width={48} height={48} className="h-9 w-9 object-contain sm:h-11 sm:w-11" />
+          </span>
+        )}
+        <div>
+          <h1 className="font-heading text-xl font-extrabold uppercase leading-tight tracking-tight text-navy-950 sm:text-3xl">
+            Pièces auto {brand.name}
+          </h1>
+          <p className="mt-1 text-sm text-gray-600 sm:text-base">Choisissez votre modèle.</p>
+        </div>
+      </div>
 
-      {/* A list, not a grid of chips. Somebody looking for their car is
-          scanning for two things — the model name and whether the years match
-          the car on their drive — and a list reads down a column far faster
-          than boxes read across a grid. The years come from the vehicle
-          record; a model whose years nobody has entered simply shows none,
-          rather than a guessed range. */}
-      <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8">
+      {/* Somebody looking for their car is scanning for two things — the
+          model's name and whether the years match the car on their drive. The
+          years come from the vehicle record; a model whose years nobody has
+          entered simply shows none, rather than a guessed range. */}
+      <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {models.map((m) => {
           const years = m.yearFrom ? `${m.yearFrom} – ${m.yearTo ?? "auj."}` : null;
           return (
-            <li key={m.modelSlug} className="border-b border-gray-200">
+            <li key={m.modelSlug}>
               <Link
                 href={`${path}/${m.modelSlug}`}
-                className="flex items-baseline gap-3 min-h-tap py-2 group"
+                className="group flex min-h-[72px] items-center gap-3 rounded-xl border border-navy-900/10 bg-white px-4 py-3 transition hover:border-gold-500 hover:shadow-sm"
               >
-                <span className="w-24 shrink-0 text-xs text-gray-600 tabular-nums">
-                  {years ?? ""}
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold text-navy-950 group-hover:text-red-600">
+                    {brand.name} {m.modelName}
+                  </span>
+                  <span className="mt-0.5 block text-[13px] tabular-nums text-gray-600">
+                    {years && <>{years} · </>}
+                    {m.productCount} pièce{m.productCount > 1 ? "s" : ""}
+                  </span>
                 </span>
-                <span className="flex-1 min-w-0 text-sm font-semibold text-navy-700 group-hover:text-red-600 group-hover:underline underline-offset-2 truncate">
-                  {brand.name} {m.modelName}
-                </span>
-                <span className="shrink-0 text-xs text-gray-600 tabular-nums">{m.productCount}</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true" className="rtl-flip shrink-0 text-navy-900/40 group-hover:text-red-600">
+                  <path d="M8 5l8 7-8 7" />
+                </svg>
               </Link>
             </li>
           );

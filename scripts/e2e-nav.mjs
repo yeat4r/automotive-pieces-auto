@@ -69,12 +69,13 @@ console.log("\n[1] THE DRAWER IS A LIST OF CATEGORIES, EACH WITH A PICTURE");
     imgs.length > 0 && imgs.every((i) => i.w > 0),
     imgs.filter((i) => !i.w).map((i) => i.src).join(", ") || "all"
   );
-  // Either the shop's uploaded photo or the family line drawing — never a
-  // stock image and never a broken box.
+  // The shop's uploaded photo, the family's render, or its line drawing
+  // (lib/part-picture) — never a stock image and never a broken box.
+  const source = (src) => (decodeURIComponent(src).match(/\/api\/images\/|\/images\/parts\/|\/api\/part-icon\//) ?? ["elsewhere"])[0];
   check(
-    "pictures come from our own two sources",
-    imgs.every((i) => /\/api\/(images|part-icon)\//.test(i.src)),
-    [...new Set(imgs.map((i) => (i.src.includes("part-icon") ? "part-icon" : "uploaded")))].join(" + ")
+    "pictures come from our own sources",
+    imgs.every((i) => source(i.src) !== "elsewhere"),
+    [...new Set(imgs.map((i) => source(i.src)))].join(" + ")
   );
 
   // A phone grows its layout viewport rather than showing a scrollbar, so this
@@ -160,7 +161,12 @@ console.log("\n[4] THE VEHICLE SHEET: ONE ALPHABETICAL LIST, AND NO KEYBOARD");
     (txt.match(/mieux fournies|Autres marques/) || ["single list"])[0]);
 
   const names = await p.$$eval(`${DRAWER} ul li button`, (bs) =>
-    bs.map((b) => (b.textContent || "").trim().replace(/^[A-Z]{2}/, "").split("\n")[0].trim()).filter(Boolean)
+    bs.map((b) => {
+      // A make without a logo draws its initials, hidden from a screen reader: they are not its name.
+      const row = b.cloneNode(true);
+      row.querySelectorAll('[aria-hidden="true"]').forEach((e) => e.remove());
+      return (row.textContent || "").trim().split("\n")[0].trim();
+    }).filter(Boolean)
   );
   const sorted = [...names].sort((a, b) => a.localeCompare(b, "fr"));
   check("and it is in alphabetical order, so a shopper can find their own",

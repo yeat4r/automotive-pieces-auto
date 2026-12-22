@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { confirmedFitWhere, engineFuelOf, fitContext, likelyFitWhere } from "@/lib/data/fitment";
 import { CATALOG_TAG, CATALOG_TTL } from "@/lib/cache";
 import { toNumber } from "@/lib/money";
+import { partPicture } from "@/lib/part-picture";
 import { normalizeReference, groupOeReferences } from "@/lib/reference";
 import { parseQuery, rankProducts } from "@/lib/search";
 import { appProductSelect, toAppProduct } from "./app-catalog";
@@ -101,13 +102,6 @@ export const primaryImageSelect = {
   images: { orderBy: { order: "asc" }, take: 1, select: { id: true } },
 } as const;
 
-/**
- * The seeded stand-in that every product shipped pointing at: the hero
- * artwork. It is a photograph of engine oil, an air filter and a spark plug,
- * so on a brake disc it is not a missing picture but a wrong one.
- */
-const SEEDED_PLACEHOLDER = "/images/parts-lineup.png";
-
 export function serializeProduct<
   T extends {
     priceBuy: unknown;
@@ -118,13 +112,9 @@ export function serializeProduct<
     searchText?: string;
     skuNormalized?: string;
     refsNormalized?: string[];
-    category?: { slug: string } | null;
+    category?: { slug: string; parent?: { slug: string } | null } | null;
   },
 >(p: T) {
-  // Uploaded photos win over the seeded static path, so a product that has
-  // been given a real picture shows it everywhere — cards, cart, search,
-  // packs — without each of those components knowing about ProductImage.
-  const uploaded = p.images?.[0]?.id;
   // searchText, skuNormalized and refsNormalized are index columns, not
   // content: several hundred bytes per card that no component reads — they
   // exist for the trigram matcher in lib/search and are queried there, never
@@ -138,20 +128,13 @@ export function serializeProduct<
     ...rest
   } = p;
 
-  // Nothing photographed yet: draw the family instead of showing a picture of
-  // different parts. Only the seeded stand-in is replaced — a path the shop
-  // typed itself is theirs and is left alone. The drawing needs the category,
-  // so a query that did not ask for one keeps the old behaviour rather than
-  // guessing at a family.
-  const resolved = uploaded
-    ? `/api/images/${uploaded}`
-    : p.imageUrl === SEEDED_PLACEHOLDER && p.category?.slug
-      ? `/api/part-icon/${p.category.slug}.svg`
-      : p.imageUrl;
-
+  // The uploaded photo, or the picture of the part's family — see
+  // lib/part-picture. Resolved here so cards, basket, search and packs all
+  // show the same thing without knowing why. A query that did not ask for
+  // the category keeps the column as it is rather than guess at a family.
   return {
     ...rest,
-    ...(p.imageUrl !== undefined ? { imageUrl: resolved } : {}),
+    ...(p.imageUrl !== undefined ? { imageUrl: partPicture({ ...p, imageUrl: p.imageUrl }) } : {}),
     priceBuy: toNumber(p.priceBuy),
     priceSell: toNumber(p.priceSell),
     compareAtPrice: p.compareAtPrice ? toNumber(p.compareAtPrice) : null,
@@ -739,50 +722,6 @@ export const getBrandSlugs = cache(async () => {
   `;
   return rows.map((r) => r.slug);
 })
-
-/**
- * How big the catalogue actually is.
- *
- * The home page used to print "12 000+ références" and "9 ans au service des
- * garages" — both typed into the dictionary, neither measured, against a
- * catalogue that holds a couple of hundred parts and a shop whose founding year
- * nobody has recorded. A visitor who reads 12 000 and then opens a family
- * holding eleven parts has been told something untrue on the first screen, and
- * the rest of the page pays for it.
- *
- * So the figures come from the database. They are small today and they will
- * grow on their own as the shop uploads, with nothing to remember to update.
- * Counted, never rounded up.
- *
- * Only what a shopper can reach: active parts, brands and families that hold
- * at least one. Three counts in one round trip, and cached on the catalogue tag
- * like the menu next door, because this renders on the busiest page there is.
- */
-const readCatalogueScale = unstable_cache(
-  async () => {
-    const [row] = await prisma.$queryRaw<{ products: bigint; brands: bigint; families: bigint }[]>`
-      SELECT
-        COUNT(*)                                       AS products,
-        COUNT(DISTINCT p."brandId")                    AS brands,
-        COUNT(DISTINCT COALESCE(parent.id, c.id))      AS families
-      FROM "Product" p
-      LEFT JOIN "Category" c      ON c.id = p."categoryId"
-      LEFT JOIN "Category" parent ON parent.id = c."parentId"
-      WHERE p.active
-    `;
-    return {
-      products: Number(row?.products ?? 0),
-      brands: Number(row?.brands ?? 0),
-      families: Number(row?.families ?? 0),
-    };
-  },
-  ["catalogue-scale"],
-  { tags: [CATALOG_TAG], revalidate: CATALOG_TTL },
-);
-
-export type CatalogueScale = Awaited<ReturnType<typeof readCatalogueScale>>;
-
-export const getCatalogueScale = cache(readCatalogueScale)
 
 // ---------------------------------------------------------------------------
 // The catalogue, for the phone app.

@@ -1,6 +1,6 @@
 import { getPartsBrands } from "@/lib/data/catalog";
 import BrandGrid from "./BrandGrid";
-import T from "./T";
+import SectionHeading from "./SectionHeading";
 
 /**
  * The equipment makers the shop carries, as a board.
@@ -14,12 +14,9 @@ import T from "./T";
  * the name you wanted to come back round.
  *
  * It is a still grid now, on white, every tile a link into the catalogue
- * filtered to that maker. Logos where the shop has uploaded one in
- * /admin/catalogue/marques, the name set in type where it has not — never a
+ * filtered to that maker. The logo the shop has uploaded in
+ * /admin/catalogue/marques, the name set in type where there is none — never a
  * drawn stand-in, which would be an invented maker's mark.
- *
- * The subtitle counts the brands in the catalogue. It used to read "+60
- * équipementiers distribués", which was a number nobody had counted.
  *
  * The tiles and the phone's "see all" control live in BrandGrid, which is a
  * client component because that button holds state; the query stays here on
@@ -30,20 +27,12 @@ export default async function BrandBoard() {
   if (brands.length === 0) return null;
 
   return (
-    <section id="marques" className="border-y border-navy-900/8 bg-white py-8 sm:py-11">
-      <div className="mx-auto shell-w px-4">
-        <div className="mb-5 flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
-          <h2 className="font-heading text-xl font-extrabold uppercase tracking-tight text-navy-950 sm:text-2xl">
-            <T k="home.brands" />
-          </h2>
-          <span className="text-sm text-gray-500">
-            {brands.length} <T k="home.brandsSub" />
-          </span>
-        </div>
+    <section id="marques" className="mx-auto w-full min-w-0 shell-w px-4 py-7 sm:py-10">
+      <SectionHeading k="home.brands" />
 
-        {/* Only the three fields a tile draws. The Brand row also carries the
-            admin's own bookkeeping, and this is a client component's props —
-            everything passed here is serialised into the page. */}
+      {/* Only the fields a tile draws. The Brand row also carries the admin's
+          own bookkeeping, and this is a client component's props —
+          everything passed here is serialised into the page. */}
         <BrandGrid
           brands={brands.map((b) => ({
             id: b.id,
@@ -53,7 +42,6 @@ export default async function BrandBoard() {
             count: b._count.products,
           }))}
         />
-      </div>
     </section>
   );
 }

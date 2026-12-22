@@ -121,7 +121,7 @@ export default async function ReferencePage({ params }: { params: Params }) {
         )}
       </p>
 
-      <ProductGrid products={products} />
+      <ProductGrid products={products} wide />
 
       {models.length > 0 && (
         <section className="mt-10 pt-6 border-t border-gray-200">

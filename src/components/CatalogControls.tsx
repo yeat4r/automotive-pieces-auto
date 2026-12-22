@@ -25,6 +25,7 @@ export default function CatalogControls({
   count,
   view,
   onView,
+  filterButton,
 }: {
   basePath: string;
   brands: BrandFacet[];
@@ -34,6 +35,8 @@ export default function CatalogControls({
   count: number;
   view: "grid" | "list";
   onView: (v: "grid" | "list") => void;
+  /** Opens the filters where there is no sidebar for them (FilterSheet). */
+  filterButton?: React.ReactNode;
 }) {
   const { t } = useLocale();
   const router = useRouter();
@@ -67,10 +70,13 @@ export default function CatalogControls({
     }`;
 
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <div className="flex flex-wrap items-center gap-2 min-w-0">
+    // On a phone the three controls are one row — filter, sort, layout — and
+    // the count comes after it. They were four rows, and the first part of
+    // the aisle started below the fold.
+    <div className="mb-4 flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <p className="text-sm text-gray-600">
-          <strong className="font-semibold text-navy-950">{count}</strong> référence{count > 1 ? "s" : ""}
+          <strong className="font-semibold text-navy-950">{count}</strong> {t(count > 1 ? "cat.references" : "cat.reference")}
         </p>
         {chips.map((c) => (
           <a
@@ -83,18 +89,16 @@ export default function CatalogControls({
         ))}
       </div>
 
-      {/* Wraps: with the view toggle now offered on a phone too, the sort
-          control and the toggle together are wider than a 320px screen, and
-          without this the whole page scrolled sideways. */}
-      <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
+      <div className="flex min-w-0 items-center gap-2 sm:ms-auto">
+        {filterButton}
         {/* One control, labelled inline the way the mock reads: "Trier par :
             Pertinence". The label is part of the tap target. */}
-        <label className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white ps-3 pe-1.5 min-h-tap text-sm text-gray-700">
-          <span className="whitespace-nowrap text-gray-500">{t("cat.sortBy")} :</span>
+        <label className="flex min-h-tap min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-navy-900/15 bg-white pe-1.5 ps-3 text-sm text-gray-700 sm:flex-none">
+          <span className="whitespace-nowrap text-gray-500 max-sm:sr-only">{t("cat.sortBy")} :</span>
           <select
             value={filters.sort ?? ""}
             onChange={(e) => router.push(filterHref(basePath, { ...filters, sort: e.target.value || undefined }))}
-            className="bg-transparent outline-none font-semibold text-navy-950 min-h-tap-compact pe-1"
+            className="min-h-tap-compact w-full min-w-0 bg-transparent pe-1 font-semibold text-navy-950 outline-none"
           >
             <option value="">{t("cat.relevance")}</option>
             <option value="price-asc">{t("cat.priceAsc")}</option>
@@ -110,14 +114,14 @@ export default function CatalogControls({
             sell the most parts lay theirs out — and it is the layout that has
             room for the reference and a line of description. Two honest
             options, and the shopper picks; the grid is still the default. */}
-        <div className="flex rounded-lg border border-gray-300 overflow-hidden" role="group" aria-label="Affichage">
+        <div className="flex shrink-0 overflow-hidden rounded-lg border border-navy-900/15" role="group" aria-label="Affichage">
           <button type="button" aria-pressed={view === "grid"} aria-label={t("cat.gridView")} onClick={() => onView("grid")} className={toggle(view === "grid")}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" />
               <rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />
             </svg>
           </button>
-          <button type="button" aria-pressed={view === "list"} aria-label={t("cat.listView")} onClick={() => onView("list")} className={`${toggle(view === "list")} border-s border-gray-300`}>
+          <button type="button" aria-pressed={view === "list"} aria-label={t("cat.listView")} onClick={() => onView("list")} className={`${toggle(view === "list")} border-s border-navy-900/15`}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M8 6h13M8 12h13M8 18h13" /><circle cx="4" cy="6" r="1" /><circle cx="4" cy="12" r="1" /><circle cx="4" cy="18" r="1" />
             </svg>

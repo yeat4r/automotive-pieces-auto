@@ -133,9 +133,9 @@ export default function BrandGrid({ brands }: { brands: BoardBrand[] }) {
         // so exactly that many columns land inside one page — which is what
         // makes "scroll by clientWidth" a clean page turn at every width.
         //
-        // Four rows on a phone and three from 640px, matching how much
-        // vertical room the board can fairly take on each.
-        className="no-scrollbar grid grid-flow-col grid-rows-4 gap-2 overflow-x-auto overscroll-x-contain scroll-smooth [--cols:3] [--gap:0.5rem] [grid-auto-columns:calc((100%-(var(--cols)-1)*var(--gap))/var(--cols))] [scroll-snap-type:x_mandatory] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 sm:grid-rows-3 sm:gap-2.5 sm:[--cols:4] sm:[--gap:0.625rem] lg:[--cols:6] 3xl:[--cols:8]"
+        // Four rows on a phone; from 640px two, or three past sixteen brands,
+        // so that the columns fill instead of leaving holes at the bottom.
+        className={`no-scrollbar grid grid-flow-col grid-rows-4 gap-2 overflow-x-auto overscroll-x-contain scroll-smooth [--cols:3] [--gap:0.5rem] [grid-auto-columns:calc((100%-(var(--cols)-1)*var(--gap))/var(--cols))] [scroll-snap-type:x_mandatory] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 sm:gap-2.5 sm:[--cols:4] sm:[--gap:0.625rem] lg:[--cols:6] xl:[--cols:8] ${brands.length <= 16 ? "sm:grid-rows-2" : "sm:grid-rows-3"}`}
       >
         {brands.map((b) => (
           <li key={b.id} className="[scroll-snap-align:start]">
@@ -150,7 +150,7 @@ export default function BrandGrid({ brands }: { brands: BoardBrand[] }) {
             <Link
               href={`/marque/${b.slug}`}
               title={`${b.name} — ${b.count} référence${b.count > 1 ? "s" : ""}`}
-              className="flex h-[74px] items-center justify-center rounded-lg border border-navy-900/10 bg-white px-3 transition hover:-translate-y-0.5 hover:border-gold-500 hover:shadow-sm sm:h-[82px]"
+              className="flex h-[74px] items-center justify-center rounded-xl border border-navy-900/10 bg-white px-3 transition hover:-translate-y-0.5 hover:border-gold-500 hover:shadow-sm sm:h-[82px]"
             >
               {b.logoUrl ? (
                 <span className="relative block h-10 w-full">

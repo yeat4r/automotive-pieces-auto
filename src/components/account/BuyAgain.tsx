@@ -90,7 +90,7 @@ export default function BuyAgain({
                       width={64}
                       height={64}
                       loading="lazy"
-                      className="w-16 h-16 rounded-lg object-cover bg-slate-50 border border-slate-100"
+                      className="w-16 h-16 rounded-lg object-contain p-1 bg-white border border-slate-100"
                     />
                   </Link>
                   <div className="flex-1 min-w-0">

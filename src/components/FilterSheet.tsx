@@ -61,7 +61,7 @@ export default function FilterSheet({
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="inline-flex min-h-tap items-center gap-2 self-start rounded-lg border border-navy-900/15 bg-white px-4 text-sm font-semibold text-navy-950 lg:hidden"
+        className="inline-flex min-h-tap shrink-0 items-center gap-2 rounded-lg border border-navy-900/15 bg-white px-4 text-sm font-semibold text-navy-950 lg:hidden"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <path d="M4 6h16M7 12h10M10 18h4" />

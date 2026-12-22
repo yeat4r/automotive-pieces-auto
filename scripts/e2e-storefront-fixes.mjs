@@ -164,23 +164,21 @@ console.log("\n[3] AN UNPHOTOGRAPHED PART IS DRAWN, NOT ILLUSTRATED WITH SOMETHI
     srcs.find((s) => s.includes("parts-lineup")) ?? "",
   );
   check(
-    "each one is drawn from its own family",
-    srcs.every((s) => s.includes("/api/part-icon/") || s.includes("/api/images/")),
+    "each one is its own family's render, or an uploaded photo",
+    srcs.every((s) => /\/images\/parts\/freinage\.webp|\/api\/images\//.test(decodeURIComponent(s))),
     srcs.slice(0, 2).join(" | "),
   );
+  const render = await p.request.get(`${BASE}/images/parts/freinage.webp`);
+  check("the render is served", render.status() === 200, `HTTP ${render.status()}`);
 
-  const icon = srcs.find((s) => s.includes("/api/part-icon/"));
-  if (icon) {
-    const res = await p.request.get(BASE + icon);
-    check("the drawing is served", res.status() === 200, `HTTP ${res.status()}`);
-    const body = await res.text();
-    check("as an SVG that draws something", body.includes("<svg") && /<(path|circle|rect|ellipse)/.test(body));
-    check("locked down like every other image route", (res.headers()["content-security-policy"] || "").includes("default-src 'none'"));
-    // A subcategory has no drawing of its own and has to borrow its family's.
-    const sub = await prisma.category.findFirst({ where: { parentId: { not: null } }, select: { slug: true } });
-    const subRes = await p.request.get(`${BASE}/api/part-icon/${sub.slug}.svg`);
-    check("a subcategory resolves up to its family", subRes.status() === 200, `HTTP ${subRes.status()}`);
-  }
+  // The line drawing still stands in for subcategories, and for a family
+  // added since the renders were made.
+  const sub = await prisma.category.findFirst({ where: { parentId: { not: null } }, select: { slug: true } });
+  const res = await p.request.get(`${BASE}/api/part-icon/${sub.slug}.svg`);
+  check("a subcategory's drawing resolves up to its family", res.status() === 200, `HTTP ${res.status()}`);
+  const body = await res.text();
+  check("as an SVG that draws something", body.includes("<svg") && /<(path|circle|rect|ellipse)/.test(body));
+  check("locked down like every other image route", (res.headers()["content-security-policy"] || "").includes("default-src 'none'"));
   await p.context().close();
 }
 
@@ -259,12 +257,7 @@ console.log("\n[5] EVERY NUMBER ON THE FRONT PAGE IS ONE THE DATABASE CAN PRODUC
   });
 
   try {
-    const [products, brands] = await Promise.all([
-      prisma.product.count({ where: { active: true } }),
-      prisma.product
-        .findMany({ where: { active: true, brandId: { not: null } }, distinct: ["brandId"], select: { brandId: true } })
-        .then((rows) => rows.length),
-    ]);
+    const products = await prisma.product.count({ where: { active: true } });
 
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
     const readHome = async () => {
@@ -279,12 +272,6 @@ console.log("\n[5] EVERY NUMBER ON THE FRONT PAGE IS ONE THE DATABASE CAN PRODUC
     // The old figure, in each of the three spellings the dictionaries used.
     const stale = ["12 000", "12,000", "12000"].filter((s) => text.includes(s));
     check("no invented catalogue size is printed", stale.length === 0, stale.join(", ") || "none of 12 000 / 12,000 / 12000");
-
-    check(
-      "the stat tile names the real number of parts",
-      new RegExp(`${products}\\s*références au catalogue`, "i").test(text),
-      `${products} active in the database`,
-    );
 
     // The subtitle counts the tiles beside it, so read the tiles and add them
     // up. Two numbers derived from the same tree can still be printed from
@@ -317,11 +304,6 @@ console.log("\n[5] EVERY NUMBER ON THE FRONT PAGE IS ONE THE DATABASE CAN PRODUC
 
     // With no founding year recorded, the shop says nothing about its age.
     check("with no founding year set, no claim about years is made", !/au service des garages/i.test(text));
-    check(
-      "and the fourth tile is a fact instead — the brands carried",
-      new RegExp(`${brands}\\s*marques au catalogue`, "i").test(text),
-      `${brands} distinct brands`,
-    );
 
     // Filled in, it is counted rather than typed — and stays right next year.
     const year = new Date().getFullYear() - 7;

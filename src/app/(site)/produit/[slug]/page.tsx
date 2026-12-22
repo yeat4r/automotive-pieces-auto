@@ -12,6 +12,7 @@ import JsonLd from "@/components/JsonLd";
 import { pageMeta, clampDescription } from "@/lib/seo";
 import { productSchema, breadcrumbSchema } from "@/lib/schema";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import { isIllustration } from "@/lib/part-picture";
 import { toNumber } from "@/lib/money";
 import FitmentBrowser, { type FitmentRow } from "@/components/product/FitmentBrowser";
 import FitNotice from "@/components/product/FitNotice";
@@ -221,7 +222,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     brandName: product.brand?.name,
     price: toNumber(product.priceSell),
     inStock: avail.buyable,
-    images: product.gallery.length ? product.gallery.map((g) => g.src) : [product.imageUrl],
+    // Never the family render: a search engine would show it as a photograph of this part.
+    images: product.gallery.length ? product.gallery.map((g) => g.src) : isIllustration(product.imageUrl) ? [] : [product.imageUrl],
     oemRefs: product.oemRefs,
   });
 
@@ -234,8 +236,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         properties={{ slug: product.slug, sku: product.sku, category: product.category.slug, price: product.priceSell }}
       />
 
-      <Breadcrumbs items={crumbs} />
-
+      <div className="mb-4">
+        <Breadcrumbs items={crumbs} />
+      </div>
 
       {/*
         The order a phone reads this in is the order it is written in, and the
@@ -490,7 +493,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       {related.length > 0 && (
         <section className="mt-10">
           <h2 className="font-heading font-extrabold uppercase tracking-tight text-navy-950 mb-3">Produits similaires</h2>
-          <ProductGrid products={related} />
+          <ProductGrid products={related} wide />
         </section>
       )}
     </div>

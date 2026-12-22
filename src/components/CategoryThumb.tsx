@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { categoryPicture } from "@/lib/part-picture";
 
 /**
  * The picture beside a category's name.
@@ -13,14 +14,11 @@ import Image from "next/image";
  *  1. The photo the shop uploaded for that category, from /admin/catalogue.
  *     Families and subcategories both take one; it is stored in Postgres like
  *     every other image here and served from /api/images/[id].
- *  2. Failing that, the line drawing for the family, from /api/part-icon/[slug]
- *     — which resolves a subcategory up to its parent, so a subcategory with no
- *     picture of its own still shows the right kind of part rather than a grey
- *     box.
+ *  2. Failing that, the studio render of the family, the one the app shows;
+ *     for a subcategory, the line drawing of its family — see
+ *     lib/part-picture for why the two differ.
  *
- * That second one is the placeholder, and it is the whole reason there is
- * something to look at today: no category has a photograph yet. Uploading one
- * replaces it with no code change, one category at a time.
+ * Uploading a photograph replaces either with no code change.
  *
  * `alt` is empty on purpose. The name is always rendered next to it, and a
  * screen reader announcing "Freinage, Freinage" is worse than silence.
@@ -39,11 +37,11 @@ export default function CategoryThumb({
 }) {
   return (
     <span
-      className={`relative shrink-0 overflow-hidden rounded-lg bg-slate-50 ${className}`}
+      className={`relative shrink-0 overflow-hidden rounded-lg bg-white ${className}`}
       style={{ width: size, height: size }}
     >
       <Image
-        src={imageUrl ?? `/api/part-icon/${slug}.svg`}
+        src={imageUrl ?? categoryPicture(slug)}
         alt=""
         fill
         sizes={`${size}px`}

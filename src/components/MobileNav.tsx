@@ -217,7 +217,7 @@ export default function MobileNav({
                   {t("nav.brands")}
                 </Secondary>
                 <Secondary href="/contact" onClose={onClose}>
-                  {t("nav.about")}
+                  {t("nav.contact")}
                 </Secondary>
               </nav>
 

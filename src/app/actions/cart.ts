@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
+import { partPicture } from "@/lib/part-picture";
 
 const SESSION_COOKIE = "apa-cart-session";
 
@@ -146,7 +147,7 @@ export async function loadServerCart() {
       // device; there is nothing to restore that they do not already have.
       const anon = await prisma.cart.findFirst({
         where: { sessionId, status: "ACTIVE" },
-        include: { items: { include: { product: true } } },
+        include: { items: { include: { product: { include: cartProductInclude } } } },
       });
       if (!anon) return [];
       return anon.items
@@ -158,7 +159,7 @@ export async function loadServerCart() {
     if (!cart) return [];
     const full = await prisma.cart.findUnique({
       where: { id: cart.id },
-      include: { items: { include: { product: { include: { images: { orderBy: { order: "asc" }, take: 1, select: { id: true } } } } } } },
+      include: { items: { include: { product: { include: cartProductInclude } } } },
     });
     return (full?.items ?? [])
       .filter((i) => i.product.active)
@@ -168,9 +169,16 @@ export async function loadServerCart() {
   }
 }
 
+/** What partPicture needs to show the part, and not the seeded artwork. */
+const cartProductInclude = {
+  images: { orderBy: { order: "asc" }, take: 1, select: { id: true } },
+  category: { select: { slug: true, parent: { select: { slug: true } } } },
+} as const;
+
 type ProductLike = {
   id: string; name: string; sku: string; slug: string; imageUrl: string;
   priceSell: unknown; stockQty: number; images?: { id: string }[];
+  category?: { slug: string; parent: { slug: string } | null };
 };
 
 function toClientItem(p: ProductLike, qty: number) {
@@ -179,7 +187,7 @@ function toClientItem(p: ProductLike, qty: number) {
     name: p.name,
     sku: p.sku,
     slug: p.slug,
-    imageUrl: p.images?.[0] ? `/api/images/${p.images[0].id}` : p.imageUrl,
+    imageUrl: partPicture(p),
     unitPrice: Number(p.priceSell),
     stockQty: p.stockQty,
     qty,

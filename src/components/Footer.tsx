@@ -12,8 +12,8 @@ export default async function Footer() {
   const contact = publicContact(settings);
 
   return (
-    <footer data-print-hide className="bg-navy-950 text-white/80 mt-8 pb-24 lg:pb-8">
-      <div className="mx-auto shell-w px-4 py-10 grid grid-cols-2 md:grid-cols-4 gap-8">
+    <footer data-print-hide className="bg-navy-950 text-white/80 mt-6 pb-24 sm:mt-10 lg:pb-6">
+      <div className="mx-auto shell-w px-4 grid grid-cols-2 gap-x-8 gap-y-7 pb-8 pt-10 sm:pt-12 md:grid-cols-4">
         <div className="col-span-2 md:col-span-1">
           <Image src="/images/logo-white.png" alt="Automotive Pièces Auto" width={150} height={50} className="h-9 w-auto mb-3" />
           <About />
@@ -37,10 +37,10 @@ export default async function Footer() {
 
         <div>
           <Heading k="footer.catalogueCol" />
-          <ul className="space-y-2 text-sm mt-3">
+          <ul className="mt-2 text-sm md:mt-3">
             {catalogueLinks.map((f) => (
               <li key={f.id}>
-                <Link href={`/catalogue/${f.slug}`} className="hover:text-white min-h-11 inline-flex items-center">
+                <Link href={`/catalogue/${f.slug}`} className="inline-flex min-h-11 items-center hover:text-white md:min-h-8">
                   {f.name}
                 </Link>
               </li>
@@ -50,29 +50,29 @@ export default async function Footer() {
 
         <div>
           <Heading k="footer.aideCol" />
-          <ul className="space-y-2 text-sm mt-3">
+          <ul className="mt-2 text-sm md:mt-3">
             {/* The policy page, not a WhatsApp deep link. A customer about to
                 hand cash to a courier is asking what it costs and what happens
                 if the part is wrong; opening a chat app puts the burden of the
                 question back on them, and answers nothing at 2am. */}
             <li>
-              <Link href="/livraison-retours" className="hover:text-white min-h-11 inline-flex items-center">
+              <Link href="/livraison-retours" className="inline-flex min-h-11 items-center hover:text-white md:min-h-8">
                 <T k="footer.deliveryReturns" />
               </Link>
             </li>
             <li>
-              <Link href="/livraison-retours#garantie" className="hover:text-white min-h-11 inline-flex items-center">
+              <Link href="/livraison-retours#garantie" className="inline-flex min-h-11 items-center hover:text-white md:min-h-8">
                 <T k="footer.warranty" />
               </Link>
             </li>
             <li>
-              <Link href="/guides" className="hover:text-white min-h-11 inline-flex items-center">
-                Guides d&apos;entretien
+              <Link href="/guides" className="inline-flex min-h-11 items-center hover:text-white md:min-h-8">
+                <T k="footer.guides" />
               </Link>
             </li>
             <li>
-              <Link href="/sources" className="hover:text-white min-h-11 inline-flex items-center">
-                Sources et méthode
+              <Link href="/sources" className="inline-flex min-h-11 items-center hover:text-white md:min-h-8">
+                <T k="footer.sources" />
               </Link>
             </li>
             <li>
@@ -81,7 +81,7 @@ export default async function Footer() {
                   for a guest, who is most of them, that was the end of the
                   road. /suivi signs you in if you have an account and takes a
                   reference plus a phone number if you do not. */}
-              <Link href="/suivi" className="hover:text-white min-h-11 inline-flex items-center">
+              <Link href="/suivi" className="inline-flex min-h-11 items-center hover:text-white md:min-h-8">
                 <T k="footer.tracking" />
               </Link>
             </li>
@@ -91,7 +91,7 @@ export default async function Footer() {
                   own details and a form, so nothing is lost by going through
                   it — and a "Contact" that jumps straight out to another app
                   is a surprise when what you wanted was an address. */}
-              <Link href="/contact" className="hover:text-white min-h-11 inline-flex items-center">
+              <Link href="/contact" className="inline-flex min-h-11 items-center hover:text-white md:min-h-8">
                 <T k="nav.contact" />
               </Link>
             </li>
@@ -114,7 +114,7 @@ export default async function Footer() {
           <Heading k="footer.helpCol" />
           <Link
             href="/contact"
-            className="mt-2 inline-flex min-h-tap items-center gap-1.5 text-sm font-semibold text-white hover:text-gold-500"
+            className="mt-2 inline-flex min-h-11 items-center md:mt-3 md:min-h-8 gap-1.5 text-sm font-semibold text-white hover:text-gold-500"
           >
             <T k="footer.allContacts" />
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true" className="rtl-flip">
@@ -134,8 +134,8 @@ export default async function Footer() {
       />
 
       <div className="mx-auto shell-w px-4 pb-6">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6">
-          <p className="text-xs text-white/40">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-5">
+          <p className="text-xs text-white/55">
             © {new Date().getFullYear()} Automotive Pièces Auto. <Rights />
           </p>
           {/* These were a <span>. Two words of grey text where a first-time

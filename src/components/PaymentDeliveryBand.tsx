@@ -1,3 +1,4 @@
+import type { DictKey } from "@/i18n/dictionaries";
 import T from "./T";
 
 /**
@@ -20,8 +21,9 @@ import T from "./T";
 
 type Method = {
   key: string;
-  label: string;
-  detail?: string;
+  label: DictKey;
+  detail?: DictKey;
+  vars?: Record<string, string>;
   soon?: boolean;
   icon: React.ReactNode;
 };
@@ -49,8 +51,9 @@ export default function PaymentDeliveryBand({
   const delivery: Method[] = [
     {
       key: "home",
-      label: "Livraison à domicile",
-      detail: `Grand Tunis ${grandTunis} · régions ${regions}`,
+      label: "footer.home",
+      detail: "footer.homeTimes",
+      vars: { near: grandTunis, far: regions },
       icon: (
         <svg viewBox="0 0 24 24" {...stroke} aria-hidden="true" className="w-6 h-6">
           <path d="M2.5 7.5h10v9h-10z" />
@@ -67,8 +70,8 @@ export default function PaymentDeliveryBand({
       ? [
           {
             key: "pickup",
-            label: "Retrait en magasin",
-            detail: "Gratuit",
+            label: "footer.pickup",
+            detail: "footer.free",
             icon: (
               <svg viewBox="0 0 24 24" {...stroke} aria-hidden="true" className="w-6 h-6">
                 <path d="M4 9.5V19h16V9.5" />
@@ -84,8 +87,8 @@ export default function PaymentDeliveryBand({
   const payment: Method[] = [
     {
       key: "cod",
-      label: "Paiement à la livraison",
-      detail: "En espèces, à la réception",
+      label: "footer.cod",
+      detail: "footer.codDetail",
       icon: (
         <svg viewBox="0 0 24 24" {...stroke} aria-hidden="true" className="w-6 h-6">
           <rect x="2.5" y="6" width="19" height="12" rx="2" />
@@ -96,7 +99,7 @@ export default function PaymentDeliveryBand({
     },
     {
       key: "card",
-      label: "Carte bancaire",
+      label: "footer.card",
       soon: true,
       icon: (
         <svg viewBox="0 0 24 24" {...stroke} aria-hidden="true" className="w-6 h-6">
@@ -109,8 +112,8 @@ export default function PaymentDeliveryBand({
   ];
 
   return (
-    <div className="mx-auto shell-w px-4 pt-8">
-      <div className="grid gap-6 sm:grid-cols-2 pb-8 border-b border-white/10">
+    <div className="mx-auto shell-w px-4">
+      <div className="grid gap-6 border-t border-white/10 py-6 sm:grid-cols-2 border-b border-white/10">
         <Group titleKey="footer.methodsDelivery" methods={delivery} />
         <Group titleKey="footer.methodsPayment" methods={payment} />
       </div>
@@ -118,11 +121,11 @@ export default function PaymentDeliveryBand({
   );
 }
 
-function Group({ titleKey, methods }: { titleKey: string; methods: Method[] }) {
+function Group({ titleKey, methods }: { titleKey: DictKey; methods: Method[] }) {
   return (
     <div className="min-w-0">
-      <p className="text-xs font-display font-bold uppercase tracking-wide text-white/50">
-        <T k={titleKey as Parameters<typeof T>[0]["k"]} />
+      <p className="text-xs font-display font-bold uppercase tracking-wide text-white/60">
+        <T k={titleKey} />
       </p>
       <ul className="flex flex-wrap gap-2 mt-3">
         {methods.map((m) => (
@@ -133,7 +136,7 @@ function Group({ titleKey, methods }: { titleKey: string; methods: Method[] }) {
             <span className="shrink-0 text-white/70">{m.icon}</span>
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[13px] font-semibold text-white/90 leading-tight">{m.label}</span>
+                <span className="text-[13px] font-semibold text-white/90 leading-tight"><T k={m.label} /></span>
                 {m.soon && (
                   <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-white/10 text-white/60">
                     <T k="footer.methodSoon" />
@@ -141,7 +144,7 @@ function Group({ titleKey, methods }: { titleKey: string; methods: Method[] }) {
                 )}
               </span>
               {m.detail && (
-                <span className="block text-[11.5px] text-white/45 leading-tight mt-0.5">{m.detail}</span>
+                <span className="block text-[11.5px] text-white/60 leading-tight mt-0.5"><T k={m.detail} vars={m.vars} /></span>
               )}
             </span>
           </li>

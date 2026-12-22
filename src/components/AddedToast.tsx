@@ -62,8 +62,8 @@ export default function AddedToast() {
         </div>
 
         <div className="flex items-center gap-3 mt-2.5">
-          <div className="w-12 h-12 shrink-0 rounded-lg bg-gray-100 overflow-hidden relative">
-            <Image src={justAdded.imageUrl} alt="" fill sizes="48px" className="object-cover" />
+          <div className="w-12 h-12 shrink-0 rounded-lg bg-white ring-1 ring-navy-900/8 overflow-hidden relative">
+            <Image src={justAdded.imageUrl} alt="" fill sizes="48px" className="object-contain p-1" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm text-navy-900 line-clamp-2 leading-snug">{justAdded.name}</p>

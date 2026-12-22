@@ -41,10 +41,10 @@ console.log("\n[1] BEFORE: THE PRODUCT IS DRAWN, NOT PHOTOGRAPHED");
   const src = decodeURIComponent(await shop.locator("main img").first().getAttribute("src") || "");
   // This used to expect the shared hero artwork — a photograph of engine oil
   // and an air filter that every unphotographed part fell back to, so a brake
-  // disc's page showed a bottle of oil. A part with no photo now gets the line
-  // drawing for its own family instead: still honestly "no photo yet", but no
-  // longer a picture of something else.
-  check("a part with no photo is drawn from its own family", src.includes("/api/part-icon/"), src.slice(0, 70));
+  // disc's page showed a bottle of oil. A part with no photo now gets the
+  // render of its own family instead, and says that it is an illustration.
+  check("a part with no photo shows its own family", src.includes("/images/parts/"), src.slice(0, 70));
+  check("and says it is an illustration", await shop.locator("main").getByText("Illustration", { exact: true }).first().isVisible());
   check("and never falls back to the hero artwork", !src.includes("parts-lineup"), src.slice(0, 70));
   await shop.close();
 }

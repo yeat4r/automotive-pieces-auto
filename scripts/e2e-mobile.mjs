@@ -603,14 +603,9 @@ console.log("\n[17] THE BRANDS ARE A BOARD YOU CAN USE, NOT A STRIP THAT MOVES")
   });
   check("and every one of them has parts behind it", n === stocked, `${n} tiles, ${stocked} stocked brands`);
 
-  // The subtitle used to read "+60 équipementiers distribués". Nobody had
-  // counted. Scoped to the line itself rather than the whole board, because
-  // textContent runs the heading straight into it ("…PIÈCES16 équipementiers")
-  // and there is no word boundary to match on.
-  const sub = (await board.locator("h2 + span").textContent()) ?? "";
-  check("and the count beside the heading is the number of tiles under it",
-    sub.trim().startsWith(String(stocked)) && !/\+\s*\d/.test(sub),
-    `"${sub.trim()}" vs ${stocked} tiles`);
+  // The board used to claim "+60 équipementiers distribués". Nobody had
+  // counted, and no figure is printed there any more.
+  check("and it claims no number", !/\+\s*\d/.test((await board.textContent()) ?? ""));
   await page.close();
 
   // Every brand, at every size, without a fold.

@@ -60,14 +60,14 @@ export default function Hero({ shortcuts = [] }: { shortcuts?: Shortcut[] }) {
           inwards, which laid the brake caliper across the subtitle. Moving
           the split is what actually makes room for it. The text column keeps
           a comfortable measure; nothing above lg changes. */}
-      <div className="mx-auto shell-w px-4 py-7 sm:py-16 grid lg:grid-cols-[1fr_1.35fr] gap-6 sm:gap-10 items-center">
+      <div className="mx-auto shell-w px-4 py-7 sm:py-16 grid lg:grid-cols-[1.1fr_1.25fr] gap-6 sm:gap-10 items-center">
         {/* min-w-0: this is a grid item, and a grid item's default min-width
             is auto — its own content's intrinsic width, not the track's. The
             search button's unbreakable label ("Rechercher") was enough to
             hold that floor above 320px, quietly forcing the whole hero (and
             the page) wider than the phone screen underneath it. */}
         <div className="min-w-0 text-center lg:text-start">
-          <h1 className="font-display font-bold uppercase text-[28px] sm:text-6xl leading-[1.02] sm:leading-[0.95] tracking-tight">
+          <h1 className="font-display font-bold uppercase text-[28px] sm:text-6xl lg:text-[52px] xl:text-[56px] leading-[1.02] sm:leading-[0.95] rtl:leading-[1.25] tracking-tight">
             <span className="block text-white">{t("hero.titleLine1")}</span>
             <span className="block text-gold-500">{t("hero.titleLine2")}</span>
           </h1>
@@ -120,7 +120,7 @@ export default function Hero({ shortcuts = [] }: { shortcuts?: Shortcut[] }) {
                   scope === "ref" ? "font-mono" : ""
                 }`}
               />
-              <button type="submit" className="px-5 sm:px-8 bg-gold-500 hover:bg-gold-400 text-navy-950 font-display font-bold uppercase text-sm sm:text-base tracking-wide">
+              <button type="submit" className="px-5 sm:px-6 bg-gold-500 hover:bg-gold-400 text-navy-950 font-display font-bold uppercase text-sm sm:text-base tracking-wide">
                 {t("hero.searchCta")}
               </button>
             </div>

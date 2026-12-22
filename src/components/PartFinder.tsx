@@ -108,7 +108,7 @@ export default function PartFinder({ contactUrl }: { contactUrl: string }) {
   return (
     <section id="finder" className="mx-auto shell-w px-4 pt-6 pb-8 sm:pt-9 sm:pb-12">
       <div className="mb-4 sm:mb-5">
-        <h2 className="font-heading font-extrabold uppercase text-xl sm:text-2xl text-navy-950 tracking-tight">
+        <h2 className="font-heading font-extrabold uppercase text-xl sm:text-3xl text-navy-950 tracking-tight">
           {t("finder2.title")}
         </h2>
         <p className="text-sm text-gray-600 mt-1">{t("finder2.subtitle")}</p>
@@ -116,7 +116,7 @@ export default function PartFinder({ contactUrl }: { contactUrl: string }) {
 
       {/* The routes. Each is a button, not a tab strip: a tab strip says
           "these are views of one thing", and these are four different jobs. */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-4">
         <RouteCard
           active={route === "car"}
           onClick={() => setRoute("car")}

@@ -32,7 +32,7 @@ export default function CartView({
   // network in the way. An outline of the page is the honest placeholder.
   if (!hydrated) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-8" aria-busy="true">
+      <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10" aria-busy="true">
         <div className="h-7 w-40 rounded bg-gray-100" />
         <div className="mt-6 flex flex-col gap-3">
           {[0, 1].map((n) => (
@@ -46,12 +46,12 @@ export default function CartView({
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-20 text-center">
-        <p className="text-4xl mb-4">🛒</p>
-        <p className="text-gray-600 font-semibold mb-6">{t("cart.empty")}</p>
+      <div className="mx-auto flex max-w-2xl flex-col items-center px-4 py-14 text-center sm:py-20">
+        <Image src="/images/empty-basket.svg" alt="" width={200} height={200} className="mb-5 h-44 w-44" />
+        <p className="mb-6 text-lg font-semibold text-navy-950">{t("cart.empty")}</p>
         <Link
           href="/"
-          className="inline-flex min-h-tap items-center px-5 rounded-lg bg-navy-900 text-white font-semibold"
+          className="inline-flex min-h-tap-primary items-center rounded-xl bg-gold-500 px-6 font-display font-bold uppercase tracking-wide text-navy-950 hover:bg-gold-400"
         >
           {t("cart.continue")}
         </Link>
@@ -60,16 +60,19 @@ export default function CartView({
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="text-xl sm:text-2xl font-heading font-extrabold uppercase text-navy-950 mb-6 tracking-tight">{t("cart.title")}</h1>
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
+      <h1 className="text-xl sm:text-3xl font-heading font-extrabold uppercase text-navy-950 mb-5 sm:mb-6 tracking-tight">{t("cart.title")}</h1>
       {/* Tighter thumbnail + gaps below sm: the 44px quantity stepper is
           non-negotiable for thumbs, so the space comes from chrome instead —
           otherwise this row's minimum width exceeds a 320px screen. */}
-      <div className="flex flex-col gap-3 mb-6">
+      {/* The total stands beside the parts on a desktop and stays in view
+          while a long basket is read; under them on a phone. */}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8">
+      <div className="flex flex-col gap-3">
         {items.map((item) => (
-          <div key={item.productId} className="flex gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl border border-gray-200 bg-white">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-lg bg-gray-100 overflow-hidden relative">
-              <Image src={item.imageUrl} alt={item.name} fill sizes="(max-width: 640px) 64px, 80px" className="object-cover" />
+          <div key={item.productId} className="flex gap-3 sm:gap-4 p-3 sm:p-4 rounded-2xl border border-navy-900/10 bg-white">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-lg bg-white ring-1 ring-navy-900/8 overflow-hidden relative">
+              <Image src={item.imageUrl} alt={item.name} fill sizes="(max-width: 640px) 64px, 80px" className="object-contain p-1" />
             </div>
             <div className="flex-1 min-w-0">
               <p className="font-semibold text-navy-900">{item.name}</p>
@@ -118,7 +121,7 @@ export default function CartView({
             </div>
             <button
               onClick={() => remove(item.productId)}
-              className="self-start shrink-0 w-tap h-tap -me-2 -mt-2 flex items-center justify-center text-gray-300 hover:text-red-600"
+              className="self-start shrink-0 w-tap h-tap -me-2 -mt-2 flex items-center justify-center text-gray-500 hover:text-red-600"
               aria-label={t("cart.remove")}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -129,7 +132,7 @@ export default function CartView({
         ))}
       </div>
 
-      <div className="p-4 rounded-xl border border-gray-200 bg-white flex flex-col gap-3 sm:w-80 sm:ms-auto">
+      <div className="flex flex-col gap-3 rounded-2xl border border-navy-900/10 bg-white p-5 lg:sticky lg:top-32">
         <div className="flex justify-between text-sm text-gray-600">
           <span>{t("cart.subtotal")}</span>
           <Price value={subtotal} />
@@ -173,12 +176,13 @@ export default function CartView({
         ) : (
           <p className="text-xs text-green-700 font-semibold -mt-1">{t("cart.freeShipReached")}</p>
         )}
-        <Link href="/commande" className="block text-center py-3 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold">
+        <Link href="/commande" className="block text-center py-3.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold">
           {t("cart.checkout")}
         </Link>
         <Link href="/" className="flex items-center justify-center text-center text-sm text-gray-500 font-semibold min-h-tap">
           {t("cart.continue")}
         </Link>
+      </div>
       </div>
     </div>
   );

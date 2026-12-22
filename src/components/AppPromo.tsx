@@ -109,7 +109,7 @@ function StoreButton({ store, soon, locked }: { store: "apple" | "google"; soon:
     >
       {store === "apple" ? <AppleGlyph /> : <PlayGlyph />}
       <span className="flex flex-col leading-tight">
-        <span className="text-[11px] text-white/75">{soon}</span>
+        <span className="text-xs text-white/75">{soon}</span>
         <span className="text-base font-display font-bold">{name}</span>
       </span>
       <span className="ms-1 flex items-center justify-center w-7 h-7 rounded-full bg-gold-500 text-navy-950" aria-hidden>

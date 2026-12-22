@@ -104,8 +104,8 @@ export default function CartDrawer({ freeShippingThreshold }: { freeShippingThre
             <div className="flex-1 overflow-y-auto overscroll-contain divide-y min-h-0">
               {items.map((item) => (
                 <div key={item.productId} className="flex gap-3 p-3 sm:p-4">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-lg bg-gray-100 overflow-hidden relative">
-                    <Image src={item.imageUrl} alt="" fill sizes="64px" className="object-cover" />
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-lg bg-white ring-1 ring-navy-900/8 overflow-hidden relative">
+                    <Image src={item.imageUrl} alt="" fill sizes="64px" className="object-contain p-1" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-navy-900 line-clamp-2 leading-snug">{item.name}</p>

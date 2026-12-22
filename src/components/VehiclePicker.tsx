@@ -1,5 +1,6 @@
 "use client";
 
+import { makeLogo } from "@/lib/marks";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "@/i18n/LocaleProvider";
@@ -833,13 +834,14 @@ function SectionHead({ title, hint }: { title: string; hint?: string }) {
  * real logo is uploaded.
  */
 function MakeMark({ make, size = 44 }: { make: Make; size?: number }) {
+  const logo = makeLogo(make);
   return (
     <span
       className="relative shrink-0 grid place-items-center overflow-hidden rounded-lg bg-slate-100"
       style={{ width: size, height: size }}
     >
-      {make.logoUrl ? (
-        <Image src={make.logoUrl} alt="" fill sizes={`${size}px`} className="object-contain p-1" />
+      {logo ? (
+        <Image src={logo} alt="" fill sizes={`${size}px`} className={make.logoUrl ? "object-contain p-1" : "object-contain p-2.5"} />
       ) : (
         <span
           aria-hidden="true"

@@ -4,6 +4,7 @@ import { toNumber } from "@/lib/money";
 import { publicContact, type SettingsMap } from "@/lib/settings";
 import type { BuyAgainItem } from "@/components/account/BuyAgain";
 import type { CategoryChip } from "@/components/account/ShopForCar";
+import { partPicture } from "@/lib/part-picture";
 
 /**
  * What this customer has bought before, ready to buy again.
@@ -40,6 +41,7 @@ export async function getBuyAgain(userId: string, take = 6): Promise<BuyAgainIte
       id: true, name: true, sku: true, slug: true, imageUrl: true,
       priceSell: true, stockQty: true,
       images: { orderBy: { order: "asc" }, take: 1, select: { id: true } },
+      category: { select: { slug: true, parent: { select: { slug: true } } } },
       fitments: { where: { confidence: "VERIFIED" as const }, select: { engineId: true } },
     },
   });
@@ -52,7 +54,7 @@ export async function getBuyAgain(userId: string, take = 6): Promise<BuyAgainIte
         name: p.name,
         sku: p.sku,
         slug: p.slug,
-        imageUrl: p.images[0] ? `/api/images/${p.images[0].id}` : p.imageUrl,
+        imageUrl: partPicture(p),
         unitPrice: toNumber(p.priceSell),
         stockQty: p.stockQty,
         timesBought: s.count,

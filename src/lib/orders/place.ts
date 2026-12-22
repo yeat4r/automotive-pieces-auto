@@ -14,6 +14,7 @@ import { judgePromo } from "@/lib/promo";
 import type { PromoProblem } from "@/lib/promo-rules";
 import { afterResponse } from "@/lib/defer";
 import { orderPlacedEvent } from "@/lib/server-events";
+import { partPicture } from "@/lib/part-picture";
 
 /**
  * Placing an order — the part both front doors share.
@@ -203,7 +204,10 @@ export async function createOrder(
       // order would look perfectly legitimate afterwards.
       const products = await tx.product.findMany({
         where: { id: { in: productIds }, active: true },
-        include: { images: { orderBy: { order: "asc" }, take: 1, select: { id: true } } },
+        include: {
+          images: { orderBy: { order: "asc" }, take: 1, select: { id: true } },
+          category: { select: { slug: true, parent: { select: { slug: true } } } },
+        },
       });
       const productMap = new Map(products.map((p) => [p.id, p]));
 
@@ -224,7 +228,7 @@ export async function createOrder(
           sku: product.sku,
           // Snapshot the photo the shopper actually saw, not the generic
           // catalogue placeholder sitting in the imageUrl column.
-          imageUrl: product.images[0] ? `/api/images/${product.images[0].id}` : product.imageUrl,
+          imageUrl: partPicture(product),
           unitPrice,
           qty: item.qty,
           lineTotal: unitPrice * item.qty,
