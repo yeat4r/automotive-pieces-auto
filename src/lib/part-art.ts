@@ -187,10 +187,27 @@ const GENERIC = `${shadow}
   <circle cx="32" cy="31" r="10" fill="${M1}"/>
   <circle cx="32" cy="31" r="4" fill="${Y}"/>`;
 
+/**
+ * The same drawings for a black page (the app, by night). A navy outline sinks
+ * into one, and takes the navy and the rubber with it. So the navy is graphite
+ * there and the rubber a lighter grey, the metal loses its blue, and the
+ * outline is near black, which still holds the pale parts apart. The yellow
+ * stays: it is the one colour on the page.
+ */
+const NIGHT: Record<string, string> = {
+  [O]: "#0b0b0c",
+  [N]: "#7c7c82",
+  [D]: "#636366",
+  [M1]: "#f2f2f4",
+  [M2]: "#c7c7cc",
+  [M3]: "#8e8e93",
+};
+
 /** A whole SVG document for a family slug; an unknown slug gets the generic part. */
-export function partArtSvg(slug: string | null | undefined): string {
+export function partArtSvg(slug: string | null | undefined, { night = false }: { night?: boolean } = {}): string {
   const body = (slug && PART_ART[slug]) || GENERIC;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Illustration">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Illustration">
 <g stroke="${O}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</g>
 </svg>`;
+  return night ? svg.replace(/#[0-9a-f]{6}/g, (colour) => NIGHT[colour] ?? colour) : svg;
 }

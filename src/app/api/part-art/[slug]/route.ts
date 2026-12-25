@@ -8,15 +8,17 @@ import { partArtSvg } from "@/lib/part-art";
  * part nobody has photographed yet. Same resolution rule as /api/part-icon:
  * a subcategory borrows its family's drawing, an unknown slug gets the
  * generic part. Same lockdown headers too.
+ *
+ * `?theme=dark` gives the same drawing in its night colours.
  */
-export async function GET(_req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const slug = (await params).slug.replace(/\.svg$/i, "");
   const category = await prisma.category.findUnique({
     where: { slug },
     select: { slug: true, parent: { select: { slug: true } } },
   });
   const familySlug = category?.parent?.slug ?? category?.slug ?? null;
-  return new Response(partArtSvg(familySlug), {
+  return new Response(partArtSvg(familySlug, { night: req.nextUrl.searchParams.get("theme") === "dark" }), {
     headers: {
       "Content-Type": "image/svg+xml",
       "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
