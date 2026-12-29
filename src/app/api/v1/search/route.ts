@@ -6,6 +6,7 @@ import { Cache, fail, guard, ok, preflight } from "../_lib/respond";
 
 const query = z.string().trim().min(2).max(64);
 const id = z.string().trim().min(1).max(64);
+const slug = z.string().trim().min(1).max(64);
 const take = z.coerce.number().int().min(1).max(40);
 
 const PUBLIC = { cache: Cache.catalogue, cors: true };
@@ -18,6 +19,7 @@ const SUBMITTED = { cache: Cache.private, cors: true };
  *   q          what the customer typed, 2–64 characters
  *   engine     the garage's engine, for a fitment verdict on every part
  *   take       how many parts, 1–40 (the type-ahead asks for a handful)
+ *   family     a family's slug, to search inside it only
  *   submitted  1 when the customer pressed search rather than typed a letter
  *
  * A type-ahead answer is the same for everyone who types the same letters, so
@@ -51,7 +53,12 @@ export async function GET(request: NextRequest) {
       const count = n === null ? undefined : take.safeParse(n);
       if (count && !count.success) return fail("bad_request", policy);
 
+      const family = params.get("family");
+      const familySlug = family === null ? undefined : slug.safeParse(family);
+      if (familySlug && !familySlug.success) return fail("bad_request", policy);
+
       const result = await searchForApp(q.data, {
+        familySlug: familySlug?.success ? familySlug.data : undefined,
         engineId: engineId?.success ? engineId.data : undefined,
         take: count?.success ? count.data : undefined,
         submitted,

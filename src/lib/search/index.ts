@@ -71,13 +71,18 @@ export async function reindexProducts(ids?: string[]): Promise<number> {
  *
  * Ties break on availability then top-seller then price: of two equally
  * relevant parts, the one that can ship today is the better answer.
+ *
+ * `within` keeps to these categories (the app's search inside one family).
+ * It is asked of the database and not of the answer: the best forty for
+ * "bosch" may hold no brake pad at all.
  */
-export async function rankProducts(parsed: ParsedQuery, take = 40): Promise<SearchHit[]> {
+export async function rankProducts(parsed: ParsedQuery, take = 40, within?: string[]): Promise<SearchHit[]> {
   if (!parsed.folded) return [];
+  const inside = within ? Prisma.sql`AND p."categoryId" IN (${Prisma.join(within)})` : Prisma.empty;
 
   // Only when the query looks like a part number: "frein" is not a reference,
   // and treating it as one would put an arbitrary product at the top.
-  const exactIds = looksLikeReference(parsed.raw) ? await referenceMatches(parsed.raw) : [];
+  const exactIds = looksLikeReference(parsed.raw) ? await referenceMatches(parsed.raw, within) : [];
   const hits: SearchHit[] = exactIds.map((id) => ({ id, tier: 0, score: 1 }));
   const seen = new Set(exactIds);
 
@@ -101,7 +106,7 @@ export async function rankProducts(parsed: ParsedQuery, take = 40): Promise<Sear
     const rows = await prisma.$queryRaw<{ id: string; score: number }[]>`
       SELECT p.id, word_similarity(${parsed.fuzzyText}, p."searchText")::float8 AS score
       FROM "Product" p
-      WHERE p.active AND ${Prisma.join(tokenConditions, " AND ")}
+      WHERE p.active AND ${Prisma.join(tokenConditions, " AND ")} ${inside}
       ORDER BY (${inName}) DESC,
                score DESC,
                (p."stockQty" > 0) DESC,
@@ -131,7 +136,7 @@ export async function rankProducts(parsed: ParsedQuery, take = 40): Promise<Sear
       SELECT p.id, word_similarity(${parsed.fuzzyText}, p."searchText")::float8 AS score
       FROM "Product" p
       WHERE p.active
-        AND ${parsed.fuzzyText} <% p."searchText"
+        AND ${parsed.fuzzyText} <% p."searchText" ${inside}
         ${seen.size > 0 ? Prisma.sql`AND p.id NOT IN (${Prisma.join([...seen])})` : Prisma.empty}
       ORDER BY score DESC, (p."stockQty" > 0) DESC, p."isTopSeller" DESC
       LIMIT ${room}
@@ -150,12 +155,13 @@ export async function rankProducts(parsed: ParsedQuery, take = 40): Promise<Sear
  * and "GDB1330" are the same number. Comparing the raw strings is what made
  * /reference/ds1001 miss the part whose SKU is printed "DS-1001".
  */
-export async function referenceMatches(raw: string): Promise<string[]> {
+export async function referenceMatches(raw: string, within?: string[]): Promise<string[]> {
   const normalized = normalizeReference(raw);
   if (normalized.length < 3) return [];
   const hits = await prisma.product.findMany({
     where: {
       active: true,
+      ...(within ? { categoryId: { in: within } } : {}),
       OR: [
         { skuNormalized: normalized },
         { refsNormalized: { has: normalized } },

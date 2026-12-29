@@ -181,7 +181,13 @@ const MATCH: Record<number, AppSearchMatch> = { 0: "reference", 1: "text", 2: "f
  */
 export async function searchForApp(
   raw: string,
-  options: { engineId?: string; take?: number; submitted?: boolean } = {},
+  options: {
+    engineId?: string;
+    take?: number;
+    submitted?: boolean;
+    /** Search inside one family only: its slug. */
+    familySlug?: string;
+  } = {},
 ): Promise<AppSearchResult> {
   const parsed = parseQuery(raw);
   const empty: AppSearchResult = { query: raw, products: [], families: [], brands: [], didYouMean: null };
@@ -192,11 +198,24 @@ export async function searchForApp(
   // the Distribution family and not only the parts in it.
   const haystacks = [parsed.folded, ...parsed.canonical, ...parsed.tokens].filter((h) => h.length >= 2);
 
+  // Inside one family: the family itself and what is under it. A family that
+  // does not exist holds nothing, which is an empty answer and not the whole shop's.
+  const within = options.familySlug
+    ? (
+        await prisma.category.findMany({
+          where: { OR: [{ slug: options.familySlug }, { parent: { slug: options.familySlug } }] },
+          select: { id: true },
+        })
+      ).map((c) => c.id)
+    : undefined;
+  if (within && !within.length) return empty;
+
   const [hits, categories, brands] = await Promise.all([
-    rankProducts(parsed, take),
+    rankProducts(parsed, take, within),
     haystacks.length
       ? prisma.category.findMany({
           where: {
+            ...(within ? { id: { in: within }, parentId: { not: null } } : {}),
             OR: haystacks.map((h) => ({ name: { contains: h, mode: "insensitive" as const } })),
             // Never offer a family with nothing in it.
             AND: {
@@ -210,11 +229,14 @@ export async function searchForApp(
           take: 4,
         })
       : Promise.resolve([]),
-    prisma.brand.findMany({
-      where: { name: { contains: raw.trim(), mode: "insensitive" }, products: { some: { active: true } } },
-      select: { name: true, _count: { select: { products: { where: { active: true } } } } },
-      take: 3,
-    }),
+    // A maker is a way out of the family being searched, so not offered inside one.
+    within
+      ? Promise.resolve([])
+      : prisma.brand.findMany({
+          where: { name: { contains: raw.trim(), mode: "insensitive" }, products: { some: { active: true } } },
+          select: { name: true, _count: { select: { products: { where: { active: true } } } } },
+          take: 3,
+        }),
   ]);
 
   const rows = hits.length
@@ -262,7 +284,8 @@ export async function searchForApp(
     result.didYouMean = suggestion?.term ?? null;
   }
 
-  if (options.submitted && products.length === 0) await recordSearchMiss(parsed);
+  // Nothing in one family is not a part the shop lacks: only the whole shop's answer is counted.
+  if (options.submitted && products.length === 0 && !within) await recordSearchMiss(parsed);
 
   return result;
 }
@@ -422,11 +445,7 @@ export async function getAppProduct(slug: string, engineId?: string): Promise<Ap
   // row they opened the section to find.
   if (engineId) vehicles.sort((a, b) => Number(b.engineId === engineId) - Number(a.engineId === engineId));
 
-  const specBag = (row.specs as Record<string, unknown> | null) ?? {};
-  const specs = Object.entries(specBag)
-    // A structured field rendered as its own section, not a human-readable row.
-    .filter(([key, value]) => key !== "packContents" && value !== null && String(value).trim() !== "")
-    .map(([label, value]) => ({ label, value: String(value) }));
+  const specs = specRows(row.specs);
 
   const b = row.brand;
   const text = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null);
@@ -481,6 +500,16 @@ export async function getAppProduct(slug: string, engineId?: string): Promise<Ap
     manufacturer,
     leadTime: settings.supplier_lead_time?.trim() || null,
   };
+}
+
+/** The shop's specification rows, as it typed them. */
+export function specRows(specs: unknown): { label: string; value: string }[] {
+  return (
+    Object.entries((specs as Record<string, unknown> | null) ?? {})
+      // A structured field rendered as its own section, not a human-readable row.
+      .filter(([key, value]) => key !== "packContents" && value !== null && String(value).trim() !== "")
+      .map(([label, value]) => ({ label, value: String(value) }))
+  );
 }
 
 const BOUGHT_TOGETHER = 4;
